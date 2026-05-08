@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng nhập — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 60% 50%,rgba(79,110,247,0.08) 0%,var(--bg) 70%)}
+.login-box{width:380px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo h1{font-size:28px;font-weight:800;margin-bottom:4px}
+.login-logo span{color:var(--primary)}
+.login-logo p{color:var(--text-muted);font-size:13px}
+.role-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--primary-dim);color:var(--primary);font-weight:600}
+</style>
+</head>
+<body>
+<div style="position:fixed;top:16px;right:16px"><a href="index.html" class="btn btn-ghost btn-sm">← Trang chủ</a></div>
+<div class="login-box">
+  <div class="login-logo">
+    <div style="font-size:40px;margin-bottom:8px">🏭</div>
+    <h1><span>Smart</span>Warehouse</h1>
+    <p>Hệ thống quản lý kho thông minh</p>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Tên đăng nhập</label>
+    <input class="form-control" placeholder="username" value="admin"/>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Mật khẩu</label>
+    <input class="form-control" type="password" placeholder="••••••••" value="password"/>
+  </div>
+  <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;font-size:15px;margin-top:8px" onclick="this.textContent='Đang đăng nhập...'">Đăng nhập</button>
+  <div class="divider"></div>
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;font-weight:600">TÀI KHOẢN MẪU</div>
+  <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+    <div style="display:flex;justify-content:space-between"><span>admin / password</span><span class="role-tag">Admin</span></div>
+    <div style="display:flex;justify-content:space-between"><span>manager01 / password</span><span class="role-tag">Manager</span></div>
+    <div style="display:flex;justify-content:space-between"><span>thukho01 / password</span><span class="role-tag" style="background:var(--warning-dim);color:var(--warning)">Thủ kho</span></div>
+    <div style="display:flex;justify-content:space-between"><span>viewer01 / password</span><span class="role-tag" style="background:rgba(255,255,255,0.06);color:var(--text-muted)">Viewer</span></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "rootDir": "./src",            // Thêm dòng này
+    "outDir": "./dist",            // Đảm bảo có dòng này để tách biệt code build
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*"],         // Chỉ bao gồm code trong src
+  "exclude": ["node_modules", "prisma"]
+}

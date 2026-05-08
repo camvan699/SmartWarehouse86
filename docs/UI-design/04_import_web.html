@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phiếu Nhập Kho — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sw-sidebar"></aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">Quản lý phiếu nhập kho</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="showView('create')">+ Tạo phiếu mới</button>
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div id="view-list" class="page">
+      <div class="row gap-2" style="margin-bottom:16px">
+        <div class="search-bar" style="flex:1"><span>🔍</span><input placeholder="Tìm phiếu..."/></div>
+        <select class="form-control" style="width:160px">
+          <option>Tất cả trạng thái</option><option>DRAFT</option><option>OPEN</option>
+          <option>SCANNING</option><option>SCAN_DONE</option><option>SUBMITTED</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Số phiếu</th><th>Nguồn hàng</th><th>Trạng thái</th><th>Thủ kho</th><th>Ngày tạo</th><th>Tiến độ PDA</th><th></th></tr></thead>
+          <tbody>
+            <tr style="cursor:pointer" onclick="showView('review')">
+              <td><strong>NK-20260508-003</strong></td>
+              <td>Viettel Telecom</td>
+              <td><span class="badge badge-orange">SCAN_DONE</span></td>
+              <td>Nguyễn Văn B</td>
+              <td>08/05/2026</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="width:80px"><div class="progress-bar success" style="width:100%"></div></div><span class="text-sm">50/50</span></div></td>
+              <td><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showView('review')">Review →</button></td>
+            </tr>
+            <tr style="cursor:pointer" onclick="showView('track')">
+              <td><strong>NK-20260507-002</strong></td>
+              <td>NCC Minh Phúc</td>
+              <td><span class="badge badge-info">SCANNING</span></td>
+              <td>Trần Thị C</td>
+              <td>07/05/2026</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="width:80px"><div class="progress-bar" style="width:60%"></div></div><span class="text-sm">18/30</span></div></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showView('track')">Theo dõi</button></td>
+            </tr>
+            <tr>
+              <td><strong>NK-20260506-001</strong></td>
+              <td>Công ty ABC</td>
+              <td><span class="badge badge-muted">DRAFT</span></td>
+              <td>—</td>
+              <td>06/05/2026</td>
+              <td><span class="text-muted text-sm">Chưa giao PDA</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="showView('create')">Sửa</button></td>
+            </tr>
+            <tr>
+              <td><strong>NK-20260505-001</strong></td>
+              <td>Viettel Telecom</td>
+              <td><span class="badge badge-success">SUBMITTED</span></td>
+              <td>Nguyễn Văn B</td>
+              <td>05/05/2026</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="progress" style="width:80px"><div class="progress-bar success" style="width:100%"></div></div><span class="text-sm">100/100</span></div></td>
+              <td><button class="btn btn-ghost btn-sm">PDF</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CREATE VIEW -->
+    <div id="view-create" class="page" style="display:none">
+      <div class="row items-center gap-2" style="margin-bottom:20px">
+        <button class="btn btn-ghost btn-sm" onclick="showView('list')">← Danh sách</button>
+        <span class="badge badge-muted">DRAFT</span>
+        <span class="text-muted text-sm">NK-20260508-004 (tự động)</span>
+      </div>
+      <div class="grid-2" style="gap:20px">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">📋 Thông tin phiếu</div>
+            <div class="form-group"><label class="form-label">Nguồn hàng *</label><input class="form-control" placeholder="Tên NCC / đơn vị cung cấp"/></div>
+            <div class="form-group"><label class="form-label">Giao cho thủ kho</label><select class="form-control"><option>-- Chọn --</option><option>Nguyễn Văn B</option><option>Trần Thị C</option></select></div>
+            <div class="form-group"><label class="form-label">Ghi chú</label><textarea class="form-control" rows="2" placeholder="Ghi chú thêm..."></textarea></div>
+          </div>
+          <div class="row gap-2">
+            <button class="btn btn-ghost" onclick="showView('list')">Hủy</button>
+            <button class="btn btn-ghost">💾 Lưu DRAFT</button>
+            <button class="btn btn-primary">📤 Chuyển OPEN → PDA</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title row justify-between">
+              <span>🧾 Hạng mục</span>
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('addItemModal').style.display='flex'">+ Thêm</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã mở rộng</th><th>Tên</th><th>SL</th><th>Đơn giá</th><th></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td style="font-family:monospace;font-size:11px;color:var(--info)">A.03.04.01.001.001</td>
+                    <td>Router Cisco 2960X</td>
+                    <td><input class="form-control" style="width:60px;padding:4px 8px" value="50" type="number"/></td>
+                    <td><input class="form-control" style="width:100px;padding:4px 8px" value="5500000" type="number"/></td>
+                    <td><button class="btn btn-icon">✕</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between">
+              <span class="text-muted text-sm">1 hạng mục</span>
+              <strong>Tổng: 275,000,000 đ</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACK VIEW -->
+    <div id="view-track" class="page" style="display:none">
+      <div class="row items-center gap-2" style="margin-bottom:20px">
+        <button class="btn btn-ghost btn-sm" onclick="showView('list')">← Danh sách</button>
+        <span><strong>NK-20260507-002</strong> — NCC Minh Phúc</span>
+        <span class="badge badge-info">SCANNING</span>
+      </div>
+      <div class="card">
+        <div class="card-title">📱 Tiến độ PDA đang scan — Thủ kho: Trần Thị C</div>
+        <div class="grid-3" style="margin-bottom:20px">
+          <div class="stat"><div class="stat-label">Đã quét</div><div class="stat-value" style="color:var(--success)">18</div></div>
+          <div class="stat"><div class="stat-label">Còn lại</div><div class="stat-value" style="color:var(--warning)">12</div></div>
+          <div class="stat"><div class="stat-label">Tổng yêu cầu</div><div class="stat-value">30</div></div>
+        </div>
+        <div class="progress" style="height:10px;margin-bottom:16px"><div class="progress-bar" style="width:60%"></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Hạng mục</th><th>Yêu cầu</th><th>Đã quét</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td>Router Cisco 2960X</td><td>20</td><td>20</td><td><span class="badge badge-success">✅ Hoàn tất</span></td></tr>
+              <tr><td>Switch HP 1910</td><td>10</td><td>-2</td><td><span class="badge badge-info">⏳ Đang scan</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEW VIEW -->
+    <div id="view-review" class="page" style="display:none">
+      <div class="row items-center gap-2" style="margin-bottom:20px">
+        <button class="btn btn-ghost btn-sm" onclick="showView('list')">← Danh sách</button>
+        <span><strong>NK-20260508-003</strong> — Viettel Telecom</span>
+        <span class="badge badge-orange">SCAN_DONE</span>
+      </div>
+      <div class="alert alert-success" style="margin-bottom:16px">✅ PDA đã quét xong toàn bộ. Vui lòng review kết quả và Submit.</div>
+      <div class="card">
+        <div class="card-title row justify-between">
+          <span>📋 Kết quả scan từ PDA</span>
+          <div class="row gap-2">
+            <button class="btn btn-ghost btn-sm">📄 Xuất PDF</button>
+            <button class="btn btn-danger btn-sm">🚫 Void phiếu</button>
+            <button class="btn btn-primary btn-sm">✅ Submit (TX-01)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>QR Code</th><th>Mã catalog</th><th>Serial</th><th>Vị trí gán</th><th>Đơn giá</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td style="font-family:monospace;font-size:11px">QR-2026-0001</td><td style="font-family:monospace;font-size:11px;color:var(--info)">A.03.04.01.001.001</td><td>CISCO-2026-001</td><td>Khu A / D1 / K01 / T1</td><td>5,500,000 đ</td></tr>
+              <tr><td>2</td><td style="font-family:monospace;font-size:11px">QR-2026-0002</td><td style="font-family:monospace;font-size:11px;color:var(--info)">A.03.04.01.001.001</td><td>CISCO-2026-002</td><td>Khu A / D1 / K01 / T2</td><td>5,500,000 đ</td></tr>
+              <tr><td>3</td><td style="font-family:monospace;font-size:11px">QR-2026-0003</td><td style="font-family:monospace;font-size:11px;color:var(--info)">A.03.04.01.001.001</td><td>CISCO-2026-003</td><td>Khu A / D1 / K02 / T1</td><td>5,500,000 đ</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <span class="text-muted text-sm">50 items · 50 vị trí đã gán</span>
+          <strong style="font-size:16px">Tổng giá trị: 275,000,000 đ</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Item Modal -->
+<div id="addItemModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">➕ Thêm hạng mục</div>
+    <div class="form-group"><label class="form-label">Mã mở rộng *</label><select class="form-control"><option>-- Chọn --</option><option>A.03.04.01.001.001 — Router Cisco</option><option>A.03.04.02.001.001 — Switch HP</option></select></div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Số lượng *</label><input class="form-control" type="number" placeholder="0"/></div>
+      <div class="form-group"><label class="form-label">Đơn giá * (RULE_29)</label><input class="form-control" type="number" placeholder="0"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('addItemModal').style.display='none'">Hủy</button>
+      <button class="btn btn-primary">Thêm hạng mục</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showView(v){
+  ['list','create','track','review'].forEach(x=>document.getElementById('view-'+x).style.display='none');
+  document.getElementById('view-'+v).style.display='block';
+}
+</script>
+<script src="_sidebar.js"></script>
+</body>
+</html>

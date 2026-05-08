@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mã chuẩn (A06) — Smart Warehouse</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg:#f0f4f8; --bg-card:#ffffff; --bg-card-2:#f7f9fc;
+  --border:rgba(0,0,0,0.1); --border-active:rgba(79,110,247,0.4);
+  --text:#1a202c; --text-muted:#64748b; --text-dim:#94a3b8;
+  --primary:#4f6ef7; --primary-dim:rgba(79,110,247,0.1);
+  --success:#059669; --success-dim:rgba(5,150,105,0.1);
+  --warning:#d97706; --warning-dim:rgba(217,119,6,0.1);
+  --danger:#dc2626; --danger-dim:rgba(220,38,38,0.1);
+  --info:#0284c7; --info-dim:rgba(2,132,199,0.1);
+  --shadow:0 4px 24px rgba(0,0,0,0.08);
+  --toggle-bg:#cbd5e0;
+}
+[data-theme="dark"] {
+  --bg:#0d1117; --bg-card:#161b27; --bg-card-2:#1e2535;
+  --border:rgba(255,255,255,0.08); --border-active:rgba(79,110,247,0.5);
+  --text:#e6edf3; --text-muted:#7d8590; --text-dim:#4d5566;
+  --primary:#4f6ef7; --primary-dim:rgba(79,110,247,0.15);
+  --success:#10b981; --success-dim:rgba(16,185,129,0.15);
+  --warning:#f59e0b; --warning-dim:rgba(245,158,11,0.15);
+  --danger:#ef4444; --danger-dim:rgba(239,68,68,0.15);
+  --info:#38bdf8; --info-dim:rgba(56,189,248,0.15);
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --toggle-bg:#2d3748;
+}
+
+
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;transition:background 0.3s,color 0.3s}
+.layout{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:220px;background:var(--bg-card);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:background 0.3s,border 0.3s}
+.sidebar-logo{padding:18px 16px;font-weight:800;font-size:15px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sidebar-logo span{color:var(--primary)}
+.nav-section{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;padding:12px 12px 4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;color:var(--text-muted);cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s;text-decoration:none;margin:1px 4px}
+.nav-item:hover{background:var(--bg-card-2);color:var(--text)}
+.nav-item.active{background:var(--primary-dim);color:var(--primary)}
+
+/* Topbar */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;transition:background 0.3s,border 0.3s}
+.topbar-title{font-weight:700;font-size:15px}
+.page{padding:20px}
+
+/* Theme toggle */
+.theme-toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;user-select:none}
+.toggle-track{width:40px;height:22px;background:var(--toggle-bg);border-radius:99px;position:relative;transition:background 0.3s;flex-shrink:0}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform 0.3s;display:flex;align-items:center;justify-content:center;font-size:9px;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+[data-theme="light"] .toggle-thumb{transform:translateX(18px)}
+[data-theme="light"] .toggle-track{background:var(--primary)}
+
+/* Cards */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:background 0.3s,border 0.3s}
+.card-title{font-weight:700;font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* Stats */
+.stat{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:all 0.3s}
+.stat-label{font-size:11px;color:var(--text-muted);font-weight:600;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:700}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--bg-card-2)}
+th{padding:9px 13px;text-align:left;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td{padding:11px 13px;border-top:1px solid var(--border);vertical-align:middle;font-size:13px}
+tr:hover td{background:rgba(79,110,247,0.03)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;white-space:nowrap;font-family:inherit}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{opacity:0.9}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg-card-2)}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-primary{background:var(--primary-dim);color:var(--primary)}
+.badge-success{background:var(--success-dim);color:var(--success)}
+.badge-warning{background:var(--warning-dim);color:var(--warning)}
+.badge-danger{background:var(--danger-dim);color:var(--danger)}
+.badge-muted{background:var(--bg-card-2);color:var(--text-muted)}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.form-control{width:100%;background:var(--bg-card-2);border:1px solid var(--border);border-radius:8px;padding:8px 11px;color:var(--text);font-size:13.5px;outline:none;transition:border .15s,background .3s;font-family:inherit}
+.form-control:focus{border-color:var(--primary)}
+.form-control::placeholder{color:var(--text-dim)}
+
+/* Search */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg-card-2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;transition:background 0.3s,border 0.3s}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);flex:1;font-size:13.5px;font-family:inherit}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:24px;width:500px;max-width:95vw;box-shadow:var(--shadow)}
+.modal-title{font-weight:700;font-size:16px;margin-bottom:18px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+
+/* Alert */
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.alert-info{background:var(--info-dim);border:1px solid rgba(56,189,248,0.2);color:var(--info)}
+.alert-warning{background:var(--warning-dim);border:1px solid rgba(245,158,11,0.2);color:var(--warning)}
+
+/* Code */
+.code{font-family:monospace;background:var(--bg-card-2);padding:2px 7px;border-radius:4px;font-size:12px;color:var(--info)}
+
+/* Pagination */
+.pagination{display:flex;gap:4px;align-items:center}
+.page-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;transition:all 0.15s}
+.page-btn:hover,.page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Tree expand */
+.tree-toggle{cursor:pointer;color:var(--text-muted);font-size:11px;transition:transform 0.2s}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sw-sidebar"></aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Danh mục mã chuẩn cấp trên (A06)</div>
+        <div style="font-size:11px;color:var(--text-muted)">Nguồn: import từ hệ thống cấp trên · Read-only (RULE_16)</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <!-- Theme Toggle -->
+        <div class="sw-theme-mount"></div>
+        <button class="btn btn-primary" onclick="document.getElementById('importModal').style.display='flex'">📥 Import Excel</button>
+      </div>
+    </div>
+
+    <div style="padding:20px">
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px">
+        <div class="stat"><div class="stat-label">Tổng mã chuẩn</div><div class="stat-value">248</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">Đã import</div></div>
+        <div class="stat"><div class="stat-label">Đã có mã mở rộng</div><div class="stat-value" style="color:var(--success)">187</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">75% đang dùng</div></div>
+        <div class="stat"><div class="stat-label">Chưa có mã mở rộng</div><div class="stat-value" style="color:var(--warning)">61</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">Chưa sử dụng</div></div>
+        <div class="stat"><div class="stat-label">Lần import gần nhất</div><div class="stat-value" style="font-size:16px">07/05/2026</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">admin · 248 mã</div></div>
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:16px">
+        ℹ️ <span>Mã chuẩn được nhập từ file Excel cấp trên — <strong>không thể tạo/sửa/xóa thủ công</strong>. Dùng mã này để tạo mã mở rộng tại <a href="00_catalog_extensions.html" style="color:var(--primary)">A07</a>.</span>
+      </div>
+
+      <!-- Toolbar -->
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <div class="search-bar" style="flex:1;min-width:200px"><span>🔍</span><input placeholder="Tìm theo mã hoặc tên..."/></div>
+        <select class="form-control" style="width:160px">
+          <option>Tất cả cấp</option><option>Cấp 1</option><option>Cấp 2</option><option>Cấp 3</option><option>Cấp 4</option><option>Cấp 5</option>
+        </select>
+        <select class="form-control" style="width:180px">
+          <option>Tất cả trạng thái</option><option>Đã có mã mở rộng</option><option>Chưa có mã mở rộng</option>
+        </select>
+        <button class="btn btn-ghost btn-sm">📤 Xuất Excel</button>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã chuẩn</th>
+              <th>Tên danh mục</th>
+              <th>Cấp</th>
+              <th>Mã cha</th>
+              <th>Mã mở rộng</th>
+              <th>Trạng thái</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code">A.03</span></td>
+              <td><strong>Thiết bị điện tử</strong></td>
+              <td><span class="badge badge-muted">Cấp 1</span></td>
+              <td>—</td>
+              <td><span class="badge badge-muted">—</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td></td>
+            </tr>
+            <tr style="background:var(--bg-card-2)">
+              <td style="padding-left:28px"><span class="code">A.03.04</span></td>
+              <td>Thiết bị mạng</td>
+              <td><span class="badge badge-muted">Cấp 2</span></td>
+              <td><span class="code" style="color:var(--text-muted)">A.03</span></td>
+              <td><span class="badge badge-muted">—</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td style="padding-left:44px"><span class="code">A.03.04.01</span></td>
+              <td>Router & Gateway</td>
+              <td><span class="badge badge-muted">Cấp 3</span></td>
+              <td><span class="code" style="color:var(--text-muted)">A.03.04</span></td>
+              <td><span class="badge badge-muted">—</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td></td>
+            </tr>
+            <tr style="background:var(--bg-card-2)">
+              <td style="padding-left:60px"><span class="code">A.03.04.01.001</span></td>
+              <td><strong>Router mạng LAN</strong></td>
+              <td><span class="badge badge-primary">Cấp 5</span></td>
+              <td><span class="code" style="color:var(--text-muted)">A.03.04.01</span></td>
+              <td><span class="badge badge-success">3 mã</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showExtensions('A.03.04.01.001','Router mạng LAN',3)">Xem mở rộng →</button></td>
+            </tr>
+            <tr>
+              <td style="padding-left:60px"><span class="code">A.03.04.02.001</span></td>
+              <td><strong>Switch Ethernet 24 cổng</strong></td>
+              <td><span class="badge badge-primary">Cấp 5</span></td>
+              <td><span class="code" style="color:var(--text-muted)">A.03.04.02</span></td>
+              <td><span class="badge badge-success">2 mã</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showExtensions('A.03.04.02.001','Switch Ethernet 24 cổng',2)">Xem mở rộng →</button></td>
+            </tr>
+            <tr style="background:var(--bg-card-2)">
+              <td style="padding-left:60px"><span class="code">A.05.01.03.002</span></td>
+              <td><strong>Bộ lưu điện UPS</strong></td>
+              <td><span class="badge badge-primary">Cấp 5</span></td>
+              <td><span class="code" style="color:var(--text-muted)">A.05.01.03</span></td>
+              <td><span class="badge badge-warning">1 mã</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showExtensions('A.05.01.03.002','Bộ lưu điện UPS',1)">Xem mở rộng →</button></td>
+            </tr>
+            <tr>
+              <td style="padding-left:60px"><span class="code">A.03.02.01.001</span></td>
+              <td><strong>Máy tính xách tay</strong></td>
+              <td><span class="badge badge-primary">Cấp 5</span></td>
+              <td><span class="code" style="color:var(--text-muted)">A.03.02.01</span></td>
+              <td><span class="badge badge-danger">0 mã</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="showExtensions('A.03.02.01.001','Máy tính xách tay',0)">+ Tạo mã mở rộng</button></td>
+            </tr>
+            <tr style="background:var(--bg-card-2)">
+              <td style="padding-left:60px"><span class="code">A.01.01.02.003</span></td>
+              <td><strong>Cáp mạng Cat6</strong></td>
+              <td><span class="badge badge-primary">Cấp 5</span></td>
+              <td><span class="code" style="color:var(--text-muted)">A.01.01.02</span></td>
+              <td><span class="badge badge-success">1 mã</span></td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showExtensions('A.01.01.02.003','Cáp mạng Cat6',1)">Xem mở rộng →</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+        <span style="font-size:12px;color:var(--text-muted)">Hiển thị 1–8 của 248 mã</span>
+        <div class="pagination">
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <span style="font-size:12px;color:var(--text-dim);padding:0 4px">...</span>
+          <button class="page-btn">31</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div id="importModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">📥 Import mã chuẩn từ Excel</div>
+    <div class="alert alert-warning" style="margin-bottom:16px">⚠️ Chỉ THÊM mã mới. Không thể xóa/sửa mã cũ sau khi import.</div>
+    <div class="form-group">
+      <label class="form-label">Chọn file Excel</label>
+      <div id="dropZone" style="border:2px dashed var(--border);border-radius:10px;padding:36px;text-align:center;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="font-size:36px;margin-bottom:8px">📄</div>
+        <div style="font-weight:600">Kéo thả file .xlsx vào đây</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">hoặc <span style="color:var(--primary);cursor:pointer">chọn từ máy tính</span></div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:8px">Hỗ trợ .xlsx · Tối đa 10MB · Tối đa 10,000 dòng</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tải template mẫu</label>
+      <button class="btn btn-ghost btn-sm">⬇️ Tải file Excel mẫu</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('importModal').style.display='none'">Hủy</button>
+      <button class="btn btn-primary">📥 Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Redirect to A07 Modal -->
+<div id="noExtModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">🔧 Tạo mã mở rộng</div>
+    <p style="color:var(--text-muted);margin-bottom:16px">Mã mở rộng được tạo tại màn hình A07. Bạn có muốn chuyển sang A07 không?</p>
+    <div style="background:var(--bg-card-2);border-radius:8px;padding:12px;margin-bottom:16px">
+      <div style="font-size:11px;color:var(--text-muted)">Mã chuẩn đã chọn</div>
+      <div style="font-weight:700;margin-top:4px"><span class="code">A.03.02.01.001</span> — Máy tính xách tay</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('noExtModal').style.display='none'">Ở lại đây</button>
+      <a href="00_catalog_extensions.html"><button class="btn btn-primary">Sang A07 →</button></a>
+    </div>
+  </div>
+</div>
+
+<script>
+// theme managed by _sidebar.js
+</script>
+
+<!-- Extensions Popup Modal -->
+<div id="extModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="width:min(960px,92vw);max-height:88vh;overflow-y:auto">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px">
+      <div>
+        <div class="modal-title" style="margin-bottom:4px" id="extModalTitle">Mã mở rộng của ...</div>
+        <div style="font-size:12px;color:var(--text-muted)" id="extModalSub">Mã chuẩn: ...</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;margin-top:4px">
+        <a id="extDetailLink" href="00_catalog_extensions.html">
+          <button class="btn btn-ghost btn-sm">☰ Xem tất cả mã mở rộng</button>
+        </a>
+        <button class="btn btn-primary btn-sm" onclick="toggleAddForm()">+ Thêm mã mở rộng</button>
+      </div>
+    </div>
+
+    <!-- Danh sách mã mở rộng -->
+    <div id="extList" style="margin:14px 0">
+      <!-- Được render bởi JS -->
+    </div>
+
+    <!-- Form thêm mới (ẩn mặc định) -->
+    <div id="addExtForm" style="display:none;border-top:1px solid var(--border);padding-top:16px;margin-top:4px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px;color:var(--primary)">➕ Thêm mã mở rộng mới</div>
+      <div class="alert alert-info" style="margin-bottom:12px;font-size:12px">
+        ℹ️ Extension slug (NNN) tự động tăng. Giá ban đầu bắt buộc (RULE_24).
+      </div>
+      <div id="newExtPreview" style="background:var(--bg-card-2);border-radius:8px;padding:10px;margin-bottom:12px">
+        <div style="font-size:11px;color:var(--text-muted)">Mã sẽ được tạo</div>
+        <div id="newExtCode" style="font-family:monospace;font-weight:700;font-size:14px;color:var(--info);margin-top:4px">...</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Tên thiết bị *</label>
+          <input class="form-control" id="newExtName" placeholder="VD: Router Cisco Catalyst 9300"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Loại hàng *</label>
+          <select class="form-control">
+            <option>🔄 Thường xuyên</option>
+            <option>⚡ Đột xuất</option>
+            <option>🛡️ Dự phòng</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Đơn vị *</label>
+          <input class="form-control" placeholder="cái / bộ / cuộn..."/>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Giá ban đầu * <span style="color:var(--danger);font-weight:400">(bắt buộc — RULE_24)</span></label>
+          <input class="form-control" type="number" placeholder="0 đồng"/>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Thông số kỹ thuật</label>
+          <textarea class="form-control" rows="2" placeholder="Mô tả thông số, model..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" onclick="toggleAddForm()">Hủy</button>
+        <button class="btn btn-primary" onclick="saveNewExt()">✅ Tạo mã (TX-07)</button>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="padding-top:12px">
+      <button class="btn btn-ghost" onclick="document.getElementById('extModal').style.display='none'">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Sample extension data per standard code
+const EXT_DATA = {
+  'A.03.04.01.001': [
+    { slug:'001', name:'Router Cisco Catalyst 2960X', type:'🔄 Thường xuyên', price:'5,500,000 đ', stock:250, status:'ACTIVE' },
+    { slug:'002', name:'Router Cisco ASR 1001-X',    type:'⚡ Đột xuất',     price:'45,000,000 đ', stock:12, status:'ACTIVE' },
+    { slug:'003', name:'Router Mikrotik hEX S',      type:'🛡️ Dự phòng',    price:'2,100,000 đ', stock:5,  status:'ACTIVE' },
+  ],
+  'A.03.04.02.001': [
+    { slug:'001', name:'Switch HP ProCurve 1910 24P', type:'🔄 Thường xuyên', price:'3,200,000 đ', stock:4,  status:'ACTIVE' },
+    { slug:'002', name:'Switch Cisco Catalyst 9200L', type:'⚡ Đột xuất',     price:'28,000,000 đ', stock:8, status:'ACTIVE' },
+  ],
+  'A.05.01.03.002': [
+    { slug:'001', name:'UPS APC Smart-UPS 1000VA', type:'🛡️ Dự phòng', price:'8,000,000 đ', stock:2, status:'ACTIVE' },
+  ],
+  'A.01.01.02.003': [
+    { slug:'001', name:'Cáp mạng Cat6 1m', type:'🔄 Thường xuyên', price:'15,000 đ', stock:312, status:'ACTIVE' },
+  ],
+  'A.03.02.01.001': [],
+};
+
+let _currentStd = '', _currentName = '', _currentCount = 0;
+
+function showExtensions(code, name, count) {
+  _currentStd = code; _currentName = name; _currentCount = Number(count);
+  document.getElementById('extModalTitle').textContent = name;
+  document.getElementById('extModalSub').innerHTML =
+    'Mã chuẩn: <span style="font-family:monospace;color:var(--info)">' + code + '</span> &nbsp;·&nbsp; ' + count + ' mã mở rộng';
+
+  const items = EXT_DATA[code] || [];
+  const nextSlug = String(items.length + 1).padStart(3,'0');
+  document.getElementById('newExtCode').textContent = code + '.' + nextSlug;
+
+  let html = '';
+  if (items.length === 0) {
+    html = '<div style="text-align:center;padding:24px;color:var(--text-dim);font-size:13px">' +
+      'Chưa có mã mở rộng nào.<br>' +
+      '<button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="toggleAddForm()">+ Thêm mã đầu tiên</button>' +
+      '</div>';
+  } else {
+    html = '<div class="table-wrap"><table>' +
+      '<thead><tr><th>Mã mở rộng</th><th>Tên thiết bị</th><th>Loại</th><th>Giá</th><th>Tồn</th><th>Trạng thái</th></tr></thead><tbody>';
+    items.forEach(it => {
+      const stockColor = it.stock <= 5 ? 'var(--danger)' : it.stock <= 20 ? 'var(--warning)' : 'var(--success)';
+      html += '<tr>' +
+        '<td style="font-family:monospace;font-size:11px;color:var(--info)">' + code + '.<strong>' + it.slug + '</strong></td>' +
+        '<td style="font-weight:600">' + it.name + '</td>' +
+        '<td><span class="badge badge-muted" style="font-size:10px">' + it.type + '</span></td>' +
+        '<td style="font-weight:600;font-size:13px">' + it.price + '</td>' +
+        '<td style="font-weight:700;color:' + stockColor + '">' + it.stock + '</td>' +
+        '<td><span class="badge badge-success" style="font-size:10px">ACTIVE</span></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  document.getElementById('extList').innerHTML = html;
+  document.getElementById('addExtForm').style.display = 'none';
+  document.getElementById('extModal').style.display = 'flex';
+}
+
+function toggleAddForm() {
+  const f = document.getElementById('addExtForm');
+  f.style.display = f.style.display === 'none' ? '' : 'none';
+  if (f.style.display !== 'none') {
+    document.getElementById('newExtName').focus();
+  }
+}
+
+function saveNewExt() {
+  const name = document.getElementById('newExtName').value.trim();
+  if (!name) { alert('Vui lòng nhập tên thiết bị'); return; }
+  // Simulate save
+  document.getElementById('addExtForm').style.display = 'none';
+  const items = EXT_DATA[_currentStd] || [];
+  const newSlug = String(items.length + 1).padStart(3,'0');
+  const newCode = _currentStd + '.' + newSlug;
+  // Show success alert
+  const list = document.getElementById('extList');
+  list.insertAdjacentHTML('afterbegin',
+    '<div class="alert alert-success" style="margin-bottom:10px">' +
+    '✅ Đã tạo mã <strong style=\'font-family:monospace\'>' + newCode + '</strong> — ' + name +
+    '</div>'
+  );
+}
+</script>
+<script src="_sidebar.js"></script>
+</body>
+</html>

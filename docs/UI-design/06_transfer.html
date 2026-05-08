@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log chuyển vị trí — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+.log-row{display:grid;grid-template-columns:120px 130px 1fr 1fr 80px 90px;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;transition:background .15s}
+.log-row:hover{background:var(--bg-card-2)}
+.log-head{display:grid;grid-template-columns:120px 130px 1fr 1fr 80px 90px;gap:12px;padding:8px 14px;background:var(--bg-card-2)}
+.log-head span{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.arrow{color:var(--primary);font-weight:700;font-size:16px}
+/* Popup */
+.xfer-popup{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(3px)}
+.xfer-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;width:min(1160px,96vw);height:min(680px,90vh);display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.xfer-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.xfer-body{display:grid;grid-template-columns:1fr 260px 260px;flex:1;overflow:hidden;min-height:0}
+.xfer-col{padding:14px;overflow-y:auto;border-right:1px solid var(--border)}
+.xfer-col:last-child{border-right:none}
+.xfer-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-card-2);border-radius:0 0 14px 14px;flex-shrink:0}
+.item-chk{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .15s;margin-bottom:5px;font-size:12.5px}
+.item-chk:hover{border-color:var(--primary)}
+.item-chk.on{border-color:var(--primary);background:var(--primary-dim)}
+.loc-cascade select{width:100%;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sw-sidebar"></aside>
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">⇄ Log chuyển vị trí hàng hóa</div>
+      <div style="font-size:11px;color:var(--text-muted)">Lịch sử TX-09 · Append-only · Ghi nhận actor + timestamp</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="sw-theme-mount"></div>
+      <button class="btn btn-primary" onclick="openXfer()">⇄ Tạo lệnh chuyển hàng</button>
+    </div>
+  </div>
+
+  <div style="padding:20px">
+    <!-- Stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">
+      <div class="stat"><div class="stat-label">Tổng lệnh chuyển</div><div class="stat-value">47</div><div class="stat-sub">Tháng này</div></div>
+      <div class="stat"><div class="stat-label">Thiết bị đã chuyển</div><div class="stat-value" style="color:var(--primary)">312</div><div class="stat-sub">items</div></div>
+      <div class="stat"><div class="stat-label">Hôm nay</div><div class="stat-value" style="color:var(--success)">3</div><div class="stat-sub">lệnh</div></div>
+      <div class="stat"><div class="stat-label">Lần cuối</div><div class="stat-value" style="font-size:14px">11:18</div><div class="stat-sub">manager01</div></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <div class="search-bar" style="flex:1"><span>◈</span><input placeholder="Tìm theo mã TX, vị trí, người thực hiện..."/></div>
+      <select class="form-control" style="width:160px"><option>Tất cả ngày</option><option>Hôm nay</option><option>7 ngày qua</option><option>Tháng này</option></select>
+      <button class="btn btn-ghost btn-sm">≡ Xuất Excel</button>
+    </div>
+
+    <!-- Log table -->
+    <div class="table-wrap">
+      <div class="log-head">
+        <span>Mã TX</span><span>Thời gian</span><span>Vị trí nguồn → Đích</span><span>Hàng hóa</span><span>Số lượng</span><span>Actor</span>
+      </div>
+
+      <div class="log-row" onclick="showDetail('TX-09-0047')">
+        <div style="font-family:monospace;font-size:11px;color:var(--info);font-weight:700">TX-09-0047</div>
+        <div style="font-size:12px">08/05 11:18<br><span style="color:var(--text-muted)">2026</span></div>
+        <div>
+          <span style="font-weight:600">A/A1/K01/T2</span>
+          <span class="arrow"> → </span>
+          <span style="font-weight:600;color:var(--success)">A/A4/K02/T3</span>
+        </div>
+        <div style="font-size:12px">Router Cisco 2960X × 2</div>
+        <div><span class="badge badge-primary">2 items</span></div>
+        <div style="font-size:12px;font-weight:600">manager01</div>
+      </div>
+
+      <div class="log-row" onclick="showDetail('TX-09-0046')">
+        <div style="font-family:monospace;font-size:11px;color:var(--info);font-weight:700">TX-09-0046</div>
+        <div style="font-size:12px">08/05 09:42<br><span style="color:var(--text-muted)">2026</span></div>
+        <div>
+          <span style="font-weight:600">B/B1/K02/T1</span>
+          <span class="arrow"> → </span>
+          <span style="font-weight:600;color:var(--success)">C/C1/K01/T2</span>
+        </div>
+        <div style="font-size:12px">Laptop Dell Latitude × 5</div>
+        <div><span class="badge badge-primary">5 items</span></div>
+        <div style="font-size:12px;font-weight:600">thukho02</div>
+      </div>
+
+      <div class="log-row" onclick="showDetail('TX-09-0045')">
+        <div style="font-family:monospace;font-size:11px;color:var(--info);font-weight:700">TX-09-0045</div>
+        <div style="font-size:12px">07/05 16:05<br><span style="color:var(--text-muted)">2026</span></div>
+        <div>
+          <span style="font-weight:600">A/A3/K01/T4</span>
+          <span class="arrow"> → </span>
+          <span style="font-weight:600;color:var(--success)">D/D2/K03/T1</span>
+        </div>
+        <div style="font-size:12px">Switch HP 1910 × 3, UPS APC × 1</div>
+        <div><span class="badge badge-primary">4 items</span></div>
+        <div style="font-size:12px;font-weight:600">manager01</div>
+      </div>
+
+      <div class="log-row" onclick="showDetail('TX-09-0044')">
+        <div style="font-family:monospace;font-size:11px;color:var(--info);font-weight:700">TX-09-0044</div>
+        <div style="font-size:12px">07/05 10:11<br><span style="color:var(--text-muted)">2026</span></div>
+        <div>
+          <span style="font-weight:600">C/C2/K01/T1</span>
+          <span class="arrow"> → </span>
+          <span style="font-weight:600;color:var(--success)">A/A2/K02/T5</span>
+        </div>
+        <div style="font-size:12px">Cáp Cat6 1m × 50</div>
+        <div><span class="badge badge-primary">50 items</span></div>
+        <div style="font-size:12px;font-weight:600">thukho01</div>
+      </div>
+
+      <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--text-muted)">Hiển thị 4 / 47 lệnh</span>
+        <div style="display:flex;gap:4px">
+          <button class="page-btn on">1</button><button class="page-btn">2</button>
+          <button class="page-btn">3</button><span style="padding:0 4px;color:var(--text-dim)">...</span>
+          <button class="page-btn">12</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TRANSFER POPUP -->
+<div id="xferPopup" class="xfer-popup" style="display:none" onclick="if(event.target===this)closeXfer()">
+<div class="xfer-box">
+  <div class="xfer-head">
+    <div>
+      <div style="font-weight:700;font-size:15px">⇄ Lệnh chuyển vị trí hàng hóa</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Chọn hàng → Xác nhận vị trí nguồn/đích → Ghi TX-09</div>
+    </div>
+    <button onclick="closeXfer()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);line-height:1">×</button>
+  </div>
+
+  <div class="xfer-body">
+    <!-- COL 1: Chọn items -->
+    <div class="xfer-col">
+      <div style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">① Chọn hàng cần chuyển</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <div class="search-bar" style="flex:1"><span style="font-size:11px">◈</span><input placeholder="Tìm serial, QR..." style="font-size:12px"/></div>
+        <select class="form-control" style="width:110px;font-size:12px"><option>Tất cả loại</option><option>Router</option><option>Switch</option><option>UPS</option></select>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Tại: <strong>A / A1 / K01 / T2</strong> · 14 thiết bị</div>
+
+      <label class="item-chk on" onclick="toggleChk(this,'item-1')">
+        <input type="checkbox" id="item-1" checked style="accent-color:var(--primary);flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:12.5px">Router Cisco 2960X</div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:monospace">CISCO-001 · QR-0001</div>
+        </div>
+        <span class="badge badge-success" style="font-size:10px;flex-shrink:0">ACTIVE</span>
+      </label>
+      <label class="item-chk on" onclick="toggleChk(this,'item-2')">
+        <input type="checkbox" id="item-2" checked style="accent-color:var(--primary);flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:12.5px">Router Cisco 2960X</div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:monospace">CISCO-002 · QR-0002</div>
+        </div>
+        <span class="badge badge-success" style="font-size:10px;flex-shrink:0">ACTIVE</span>
+      </label>
+      <label class="item-chk" onclick="toggleChk(this,'item-3')">
+        <input type="checkbox" id="item-3" style="accent-color:var(--primary);flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:12.5px">Switch HP ProCurve 1910</div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:monospace">SW-001 · QR-0045</div>
+        </div>
+        <span class="badge badge-success" style="font-size:10px;flex-shrink:0">ACTIVE</span>
+      </label>
+      <label class="item-chk" onclick="toggleChk(this,'item-4')">
+        <input type="checkbox" id="item-4" style="accent-color:var(--primary);flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:12.5px">Switch HP ProCurve 1910</div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:monospace">SW-002 · QR-0046</div>
+        </div>
+        <span class="badge badge-success" style="font-size:10px;flex-shrink:0">ACTIVE</span>
+      </label>
+      <label class="item-chk" style="opacity:.45;cursor:not-allowed" title="MAINTENANCE — không thể chuyển">
+        <input type="checkbox" disabled style="flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:12.5px">UPS APC 1000VA</div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:monospace">UPS-007 · QR-0211</div>
+        </div>
+        <span class="badge badge-warning" style="font-size:10px;flex-shrink:0">MAINT.</span>
+      </label>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:8px;padding:6px 8px;background:var(--bg-card-2);border-radius:6px">⚠ Hàng MAINTENANCE không thể chuyển</div>
+    </div>
+
+    <!-- COL 2: Vị trí nguồn -->
+    <div class="xfer-col loc-cascade">
+      <div style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">② Vị trí nguồn</div>
+      <div style="background:var(--warning-dim);border:1px solid rgba(217,119,6,.2);border-radius:8px;padding:10px 12px;margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;color:var(--warning);margin-bottom:3px">NGUỒN HIỆN TẠI</div>
+        <div style="font-weight:700;font-size:14px">A / A1 / K01 / T2</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">78% lấp đầy · 14 items</div>
+        <div style="margin-top:6px;height:5px;background:var(--bg-card-2);border-radius:99px;overflow:hidden"><div style="width:78%;height:100%;background:var(--warning);border-radius:99px"></div></div>
+      </div>
+      <label class="form-label">Khu nguồn</label>
+      <select class="form-control"><option>Khu A</option><option>Khu B</option></select>
+      <label class="form-label">Dãy nguồn</label>
+      <select class="form-control"><option selected>Dãy A1 — 89%</option><option>Dãy A2</option></select>
+      <label class="form-label">Kệ nguồn</label>
+      <select class="form-control"><option selected>K01 — 100%</option><option>K02</option></select>
+      <label class="form-label">Tầng nguồn</label>
+      <select class="form-control"><option>T1 — Đầy</option><option selected>T2 — 78%</option><option>T3 — 45%</option></select>
+    </div>
+
+    <!-- COL 3: Vị trí đích -->
+    <div class="xfer-col loc-cascade">
+      <div style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">③ Vị trí đích</div>
+      <div style="background:var(--success-dim);border:1px solid rgba(5,150,105,.2);border-radius:8px;padding:10px 12px;margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;color:var(--success);margin-bottom:3px">ĐÍCH ĐÃ CHỌN</div>
+        <div style="font-weight:700;font-size:14px">A / A4 / K02 / T2</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Còn trống 7 slot · sau: 76%</div>
+        <div style="margin-top:6px;height:5px;background:var(--bg-card-2);border-radius:99px;overflow:hidden"><div style="width:65%;height:100%;background:var(--success);border-radius:99px"></div></div>
+      </div>
+      <label class="form-label">Khu đích</label>
+      <select class="form-control"><option selected>Khu A</option><option>Khu B</option><option>Khu C</option><option>Khu D</option></select>
+      <label class="form-label">Dãy đích</label>
+      <select class="form-control"><option>A1</option><option>A2</option><option>A3</option><option selected>A4 — 71%</option></select>
+      <label class="form-label">Kệ đích</label>
+      <select class="form-control"><option>K01</option><option selected>K02 — 65%</option><option>K03</option></select>
+      <label class="form-label">Tầng đích</label>
+      <select class="form-control"><option>T1 — Đầy</option><option selected>T2 — 65% (còn 7)</option><option>T3 — Trống</option></select>
+      <div class="form-group" style="margin-top:4px">
+        <label class="form-label">Ghi chú</label>
+        <textarea class="form-control" rows="2" placeholder="Lý do chuyển..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer xác nhận -->
+  <div class="xfer-foot">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div>
+        <span id="selCount" style="font-size:22px;font-weight:800;color:var(--primary)">2</span>
+        <span style="font-size:13px;color:var(--text-muted);margin-left:4px">mặt hàng đã chọn</span>
+      </div>
+      <div style="font-size:13px">
+        <span style="font-weight:600">A/A1/K01/T2</span>
+        <span style="color:var(--primary);font-weight:700;margin:0 8px">→</span>
+        <span style="font-weight:600;color:var(--success)">A/A4/K02/T2</span>
+      </div>
+      <span class="badge badge-muted" style="font-size:11px">TX-09 · Ghi audit log tự động</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" onclick="closeXfer()">Hủy</button>
+      <button class="btn btn-primary" id="confirmBtn" onclick="doConfirm()">✓ Xác nhận chuyển 2 mặt hàng</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Detail modal -->
+<div id="detailModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="width:560px">
+    <div class="modal-title" id="dtTitle">TX-09-0047</div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-bottom:14px;align-items:center">
+      <div style="background:var(--warning-dim);padding:10px;border-radius:8px;text-align:center">
+        <div style="font-size:10px;color:var(--warning);font-weight:700">NGUỒN</div>
+        <div style="font-weight:700;margin-top:4px">A/A1/K01/T2</div>
+      </div>
+      <div style="font-size:22px;color:var(--primary);font-weight:700">→</div>
+      <div style="background:var(--success-dim);padding:10px;border-radius:8px;text-align:center">
+        <div style="font-size:10px;color:var(--success);font-weight:700">ĐÍCH</div>
+        <div style="font-weight:700;margin-top:4px">A/A4/K02/T3</div>
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr style="background:var(--bg-card-2)"><th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text-muted)">Thiết bị</th><th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text-muted)">Serial</th><th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text-muted)">QR</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:7px 10px;border-top:1px solid var(--border)">Router Cisco 2960X</td><td style="padding:7px 10px;border-top:1px solid var(--border);font-family:monospace">CISCO-001</td><td style="padding:7px 10px;border-top:1px solid var(--border);font-family:monospace">QR-0001</td></tr>
+        <tr><td style="padding:7px 10px;border-top:1px solid var(--border)">Router Cisco 2960X</td><td style="padding:7px 10px;border-top:1px solid var(--border);font-family:monospace">CISCO-002</td><td style="padding:7px 10px;border-top:1px solid var(--border);font-family:monospace">QR-0002</td></tr>
+      </tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--text-muted)">
+      <span>Actor: <strong>manager01</strong></span>
+      <span>08/05/2026 11:18:04</span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('detailModal').style.display='none'">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success toast -->
+<div id="successToast" style="display:none;position:fixed;bottom:24px;right:24px;background:var(--success);color:#fff;padding:14px 20px;border-radius:10px;font-weight:600;font-size:13px;z-index:2000;box-shadow:var(--shadow)">
+  ✓ Đã chuyển <span id="toastCount"></span> mặt hàng · TX-09-0048 ghi log thành công
+</div>
+
+<script src="_sidebar.js"></script>
+<script>
+function openXfer(){ document.getElementById('xferPopup').style.display='flex'; updateCount(); }
+function closeXfer(){ document.getElementById('xferPopup').style.display='none'; }
+
+function toggleChk(label, id){
+  const cb = document.getElementById(id);
+  label.classList.toggle('on', cb.checked);
+  updateCount();
+}
+
+function updateCount(){
+  const n = document.querySelectorAll('#xferPopup input[type=checkbox]:checked:not(:disabled)').length;
+  document.getElementById('selCount').textContent = n;
+  document.getElementById('confirmBtn').textContent = '✓ Xác nhận chuyển ' + n + ' mặt hàng';
+  document.getElementById('confirmBtn').disabled = n === 0;
+}
+
+function doConfirm(){
+  const n = document.querySelectorAll('#xferPopup input[type=checkbox]:checked:not(:disabled)').length;
+  closeXfer();
+  const toast = document.getElementById('successToast');
+  document.getElementById('toastCount').textContent = n;
+  toast.style.display = 'block';
+  setTimeout(()=> toast.style.display='none', 4000);
+}
+
+function showDetail(tx){
+  document.getElementById('dtTitle').textContent = tx;
+  document.getElementById('detailModal').style.display='flex';
+}
+
+// Tự động mở popup khi vào trang
+window.addEventListener('DOMContentLoaded', () => openXfer());
+</script>
+</body>
+</html>

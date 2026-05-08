@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cấu trúc vị trí kho (A01) — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+.tree { padding: 0; list-style: none; }
+.tree-node { margin: 2px 0; }
+.tree-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-radius: 8px; cursor: pointer; transition: background 0.15s;
+}
+.tree-row:hover { background: var(--bg-card-2); }
+.tree-row.selected { background: var(--primary-dim); }
+.tree-toggle { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--text-muted); flex-shrink: 0; transition: transform 0.2s; }
+.tree-toggle.open { transform: rotate(90deg); }
+.tree-icon { font-size: 16px; flex-shrink: 0; }
+.tree-label { font-size: 13.5px; font-weight: 500; flex: 1; }
+.tree-meta { font-size: 11px; color: var(--text-muted); }
+.tree-children { padding-left: 24px; }
+.detail-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.detail-row:last-child { border-bottom: none; }
+.capacity-ring { width: 80px; height: 80px; position: relative; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sw-sidebar"></aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Cấu trúc vị trí kho (A01)</div>
+      <div style="font-size:11px;color:var(--text-muted)">Cây 4 cấp: Khu → Dãy → Kệ → Tầng · Không xóa khi còn hàng (RULE_08)</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="sw-theme-mount"></div>
+      <button class="btn btn-ghost btn-sm" onclick="openAdd('zone')">+ Thêm khu</button>
+      <button class="btn btn-primary btn-sm" onclick="openAdd('zone')">+ Thêm vị trí</button>
+    </div>
+  </div>
+
+  <div style="padding:20px">
+    <!-- Stats nhanh -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+      <div class="stat"><div class="stat-label">Khu (Zone)</div><div class="stat-value">4</div></div>
+      <div class="stat"><div class="stat-label">Dãy (Aisle)</div><div class="stat-value">12</div></div>
+      <div class="stat"><div class="stat-label">Kệ (Shelf)</div><div class="stat-value">39</div></div>
+      <div class="stat"><div class="stat-label">Tầng (Level)</div><div class="stat-value">234</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:16px">
+
+      <!-- TREE PANEL -->
+      <div class="card" style="padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-weight:700;font-size:14px">Cây vị trí kho</div>
+          <div class="search-bar" style="width:200px"><span style="font-size:12px">🔍</span><input placeholder="Tìm vị trí..." style="font-size:13px"/></div>
+        </div>
+
+        <ul class="tree">
+
+          <!-- Khu A -->
+          <li class="tree-node">
+            <div class="tree-row selected" onclick="selectNode('zone-a');toggleChildren('c-zone-a',this)">
+              <div class="tree-toggle open" id="t-zone-a">▶</div>
+              <div class="tree-icon">🏢</div>
+              <div class="tree-label"><strong>Khu A</strong> — Thiết bị mạng</div>
+              <div class="tree-meta">4 dãy · 88% đầy</div>
+              <span class="badge badge-danger">Gần đầy</span>
+            </div>
+            <ul class="tree-children" id="c-zone-a">
+
+              <li class="tree-node">
+                <div class="tree-row" onclick="selectNode('aisle-a1');toggleChildren('c-a1',this)">
+                  <div class="tree-toggle open" id="t-a1">▶</div>
+                  <div class="tree-icon">📏</div>
+                  <div class="tree-label">Dãy A1</div>
+                  <div class="tree-meta">3 kệ · 89%</div>
+                </div>
+                <ul class="tree-children" id="c-a1">
+                  <li class="tree-node">
+                    <div class="tree-row" onclick="selectNode('shelf-a1-k01');toggleChildren('c-a1k1',this)">
+                      <div class="tree-toggle" id="t-a1k1">▶</div>
+                      <div class="tree-icon">📦</div>
+                      <div class="tree-label">Kệ K01</div>
+                      <div class="tree-meta">6 tầng</div>
+                    </div>
+                    <ul class="tree-children" id="c-a1k1" style="display:none">
+                      <li class="tree-node"><div class="tree-row" onclick="selectNode('level-t1')"><div class="tree-toggle"></div><div class="tree-icon">📋</div><div class="tree-label">Tầng 1</div><span class="badge badge-danger" style="font-size:10px">Đầy</span></div></li>
+                      <li class="tree-node"><div class="tree-row" onclick="window.location.href=' 02_location_items.html'" style="border-left:2px solid var(--primary);margin-left:2px"><div class="tree-toggle"></div><div class="tree-icon">📋</div><div class="tree-label">Tầng 2</div><span class="badge badge-warning" style="font-size:10px">78%</span></div></li>
+                      <li class="tree-node"><div class="tree-row" onclick="selectNode('level-t3')"><div class="tree-toggle"></div><div class="tree-icon">📋</div><div class="tree-label">Tầng 3</div><span class="badge badge-success" style="font-size:10px">45%</span></div></li>
+                    </ul>
+                  </li>
+                  <li class="tree-node">
+                    <div class="tree-row" onclick="selectNode('shelf-a1-k02')"><div class="tree-toggle">▶</div><div class="tree-icon">📦</div><div class="tree-label">Kệ K02</div><div class="tree-meta">6 tầng</div></div>
+                  </li>
+                  <li class="tree-node">
+                    <div class="tree-row" onclick="selectNode('shelf-a1-k03')"><div class="tree-toggle">▶</div><div class="tree-icon">📦</div><div class="tree-label">Kệ K03</div><div class="tree-meta">6 tầng</div></div>
+                  </li>
+                </ul>
+              </li>
+
+              <li class="tree-node">
+                <div class="tree-row" onclick="selectNode('aisle-a2')">
+                  <div class="tree-toggle">▶</div>
+                  <div class="tree-icon">📏</div>
+                  <div class="tree-label">Dãy A2</div>
+                  <div class="tree-meta">3 kệ · 83%</div>
+                </div>
+              </li>
+              <li class="tree-node">
+                <div class="tree-row" onclick="selectNode('aisle-a3')">
+                  <div class="tree-toggle">▶</div>
+                  <div class="tree-icon">📏</div>
+                  <div class="tree-label">Dãy A3</div>
+                  <div class="tree-meta">3 kệ · 78%</div>
+                </div>
+              </li>
+              <li class="tree-node">
+                <div class="tree-row" onclick="selectNode('aisle-a4')">
+                  <div class="tree-toggle">▶</div><div class="tree-icon">📏</div>
+                  <div class="tree-label">Dãy A4</div>
+                  <div class="tree-meta">3 kệ · 100%</div>
+                  <span class="badge badge-danger" style="font-size:10px">⚠️ Đầy</span>
+                </div>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Khu B -->
+          <li class="tree-node">
+            <div class="tree-row" onclick="selectNode('zone-b');toggleChildren('c-zone-b',this)">
+              <div class="tree-toggle" id="t-zone-b">▶</div>
+              <div class="tree-icon">🏢</div>
+              <div class="tree-label"><strong>Khu B</strong> — Máy tính & Màn hình</div>
+              <div class="tree-meta">3 dãy · 62%</div>
+              <span class="badge badge-warning">Khá đầy</span>
+            </div>
+            <ul class="tree-children" id="c-zone-b" style="display:none">
+              <li class="tree-node"><div class="tree-row" onclick="selectNode('aisle-b1')"><div class="tree-toggle">▶</div><div class="tree-icon">📏</div><div class="tree-label">Dãy B1</div><div class="tree-meta">3 kệ · 70%</div></div></li>
+              <li class="tree-node"><div class="tree-row" onclick="selectNode('aisle-b2')"><div class="tree-toggle">▶</div><div class="tree-icon">📏</div><div class="tree-label">Dãy B2</div><div class="tree-meta">3 kệ · 55%</div></div></li>
+              <li class="tree-node"><div class="tree-row" onclick="selectNode('aisle-b3')"><div class="tree-toggle">▶</div><div class="tree-icon">📏</div><div class="tree-label">Dãy B3</div><div class="tree-meta">3 kệ · 61%</div></div></li>
+            </ul>
+          </li>
+
+          <!-- Khu C -->
+          <li class="tree-node">
+            <div class="tree-row" onclick="selectNode('zone-c')">
+              <div class="tree-toggle">▶</div>
+              <div class="tree-icon">🏢</div>
+              <div class="tree-label"><strong>Khu C</strong> — Vật tư & Cáp</div>
+              <div class="tree-meta">2 dãy · 35%</div>
+              <span class="badge badge-success">Còn nhiều</span>
+            </div>
+          </li>
+
+          <!-- Khu D -->
+          <li class="tree-node">
+            <div class="tree-row" onclick="selectNode('zone-d')">
+              <div class="tree-toggle">▶</div>
+              <div class="tree-icon">🏢</div>
+              <div class="tree-label"><strong>Khu D</strong> — Thiết bị dự phòng</div>
+              <div class="tree-meta">3 dãy · 71%</div>
+              <span class="badge badge-warning">Khá đầy</span>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+
+      <!-- DETAIL PANEL — items at selected location -->
+      <div id="detailPanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div>
+            <div style="font-weight:700;font-size:15px" id="panelTitle">🏢 Khu A</div>
+            <div style="font-size:12px;color:var(--text-muted)" id="panelSub">Thiết bị mạng · 1,245 items · 88% lấp đầy</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <a href="02_location_items.html"><button class="btn btn-ghost btn-sm">📍 Xem chi tiết</button></a>
+            <a href="06_transfer.html"><button class="btn btn-warning btn-sm">🔀 Chuyển hàng</button></a>
+          </div>
+        </div>
+        <!-- Mini stats -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <div style="background:var(--bg-card-2);padding:10px;border-radius:8px;text-align:center">
+            <div style="font-weight:700;font-size:18px;color:var(--primary)" id="pItems">1,245</div>
+            <div style="font-size:11px;color:var(--text-muted)">Thiết bị</div>
+          </div>
+          <div style="background:var(--bg-card-2);padding:10px;border-radius:8px;text-align:center">
+            <div style="font-weight:700;font-size:18px;color:var(--warning)" id="pFill">88%</div>
+            <div style="font-size:11px;color:var(--text-muted)">Lấp đầy</div>
+          </div>
+          <div style="background:var(--bg-card-2);padding:10px;border-radius:8px;text-align:center">
+            <div style="font-weight:700;font-size:14px" id="pValue">7.2 tỷ đ</div>
+            <div style="font-size:11px;color:var(--text-muted)">Giá trị tồn</div>
+          </div>
+          <div style="background:var(--bg-card-2);padding:10px;border-radius:8px;text-align:center">
+            <div style="font-weight:700;font-size:14px" id="pCapacity">12/72</div>
+            <div style="font-size:11px;color:var(--text-muted)">Tầng dùng/Tổng</div>
+          </div>
+        </div>
+        <!-- Top 5 items preview -->
+        <div style="font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Hàng hóa tại đây (top 5)</div>
+        <div id="panelItems" style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg-card-2);border-radius:7px;font-size:12px">
+            <span>🔌 Router Cisco 2960X</span><span style="font-family:monospace;color:var(--text-muted)">×248</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg-card-2);border-radius:7px;font-size:12px">
+            <span>🔀 Switch HP 1910 24P</span><span style="font-family:monospace;color:var(--text-muted)">×350</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg-card-2);border-radius:7px;font-size:12px">
+            <span>⚡ UPS APC 1000VA</span><span style="font-family:monospace;color:var(--text-muted)">×47</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg-card-2);border-radius:7px;font-size:12px">
+            <span>🔗 Cáp Cat6 1m</span><span style="font-family:monospace;color:var(--text-muted)">×312</span>
+          </div>
+        </div>
+        <a href="02_location_items.html">
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:10px">
+            Xem tất cả hàng tại vị trí này →
+          </button>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Modal Thêm vị trí -->
+<div id="addModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title" id="addModalTitle">➕ Thêm khu mới</div>
+    <div id="addParentField" style="display:none">
+      <div class="form-group">
+        <label class="form-label" id="addParentLabel">Khu cha</label>
+        <select class="form-control" id="addParentSelect">
+          <option>Khu A — Thiết bị mạng</option>
+          <option>Khu B — Máy tính & Màn hình</option>
+          <option>Khu C — Vật tư & Cáp</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="addNameLabel">Tên khu *</label>
+      <input class="form-control" id="addNameInput" placeholder="VD: Khu E"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mô tả / Loại hàng chính</label>
+      <input class="form-control" placeholder="VD: Thiết bị viễn thông"/>
+    </div>
+    <div id="capacityField" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">Sức chứa tối đa</label><input class="form-control" type="number" placeholder="0"/></div>
+        <div class="form-group"><label class="form-label">Đơn vị</label><select class="form-control"><option>item</option><option>kg</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('addModal').style.display='none'">Hủy</button>
+      <button class="btn btn-primary" id="addModalBtn">✅ Tạo khu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Sửa -->
+<div id="editModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title" id="editModalTitle">✏️ Sửa Khu A</div>
+    <div class="form-group"><label class="form-label">Tên</label><input class="form-control" value="Khu A"/></div>
+    <div class="form-group"><label class="form-label">Mô tả</label><input class="form-control" value="Thiết bị mạng"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('editModal').style.display='none'">Hủy</button>
+      <button class="btn btn-primary">💾 Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xóa -->
+<div id="deleteModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">🗑 Xóa Khu A?</div>
+    <div class="alert alert-danger" style="margin-bottom:16px">
+      ⚠️ <strong>Không thể xóa</strong> khi còn thiết bị bên trong (RULE_08). Khu A hiện có <strong>1,245 thiết bị ACTIVE</strong>.
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('deleteModal').style.display='none'">Đóng</button>
+      <button class="btn btn-danger" disabled style="opacity:0.4;cursor:not-allowed">Xóa (bị khóa)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleChildren(id, row) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const isHidden = el.style.display === 'none';
+  el.style.display = isHidden ? '' : 'none';
+  const toggle = row.querySelector('.tree-toggle');
+  if (toggle) toggle.classList.toggle('open', isHidden);
+}
+
+function selectNode(id) {
+  document.querySelectorAll('.tree-row').forEach(r => r.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  // Update panel based on node clicked
+  const data = {
+    'zone-a': { title:'🏢 Khu A', sub:'Thiết bị mạng · 1,245 items · 88% lấp đầy', items:'1,245', fill:'88%', value:'7.2 tỷ đ', cap:'63/72' },
+    'zone-b': { title:'🏢 Khu B', sub:'Máy tính & Màn hình · 842 items · 62% lấp đầy', items:'842', fill:'62%', value:'5.1 tỷ đ', cap:'34/54' },
+    'zone-c': { title:'🏢 Khu C', sub:'Vật tư & Cáp · 523 items · 35% lấp đầy', items:'523', fill:'35%', value:'1.8 tỷ đ', cap:'17/48' },
+    'zone-d': { title:'🏢 Khu D', sub:'Thiết bị dự phòng · 237 items · 71% lấp đầy', items:'237', fill:'71%', value:'1.6 tỷ đ', cap:'43/60' },
+    'aisle-a1': { title:'📏 Dãy A1', sub:'Khu A · 320 items · 89% lấp đầy', items:'320', fill:'89%', value:'1.8 tỷ đ', cap:'16/18' },
+    'aisle-a2': { title:'📏 Dãy A2', sub:'Khu A · 298 items · 83% lấp đầy', items:'298', fill:'83%', value:'1.6 tỷ đ', cap:'15/18' },
+    'aisle-a3': { title:'📏 Dãy A3', sub:'Khu A · 412 items · 78% lấp đầy', items:'412', fill:'78%', value:'2.3 tỷ đ', cap:'14/18' },
+    'aisle-a4': { title:'📏 Dãy A4', sub:'Khu A · 215 items · 100% ⚠️', items:'215', fill:'100%', value:'1.2 tỷ đ', cap:'18/18' },
+    'shelf-a1-k01': { title:'📦 Kệ K01', sub:'Dãy A1 · 110 items · 100%', items:'110', fill:'100%', value:'600 tr đ', cap:'6/6' },
+    'shelf-a1-k02': { title:'📦 Kệ K02', sub:'Dãy A1 · 108 items · 83%', items:'108', fill:'83%', value:'590 tr đ', cap:'5/6' },
+    'level-t1': { title:'📋 Tầng 1', sub:'K01 / A1 · 18 items · 100%', items:'18', fill:'100%', value:'99 tr đ', cap:'18/18' },
+    'level-t2': { title:'📋 Tầng 2', sub:'K01 / A1 · 14 items · 78%', items:'14', fill:'78%', value:'77 tr đ', cap:'14/18' },
+    'level-t3': { title:'📋 Tầng 3', sub:'K01 / A1 · 8 items · 45%', items:'8', fill:'45%', value:'44 tr đ', cap:'8/18' },
+  };
+  const d = data[id];
+  if (d) {
+    document.getElementById('panelTitle').textContent = d.title;
+    document.getElementById('panelSub').textContent = d.sub;
+    document.getElementById('pItems').textContent = d.items;
+    document.getElementById('pFill').textContent = d.fill;
+    document.getElementById('pValue').textContent = d.value;
+    document.getElementById('pCapacity').textContent = d.cap;
+  }
+}
+
+function openAdd(type) {
+  const titles = { zone:'Thêm khu mới', aisle:'Thêm dãy mới', shelf:'Thêm kệ mới', level:'Thêm tầng mới' };
+  const labels = { zone:'Tên khu *', aisle:'Tên dãy *', shelf:'Tên kệ *', level:'Tên tầng *' };
+  const parents = { zone:false, aisle:true, shelf:true, level:true };
+  const parentLabels = { aisle:'Thuộc khu', shelf:'Thuộc dãy', level:'Thuộc kệ' };
+  document.getElementById('addModalTitle').textContent = '➕ ' + titles[type];
+  document.getElementById('addNameLabel').textContent = labels[type];
+  document.getElementById('addModalBtn').textContent = '✅ Tạo ' + titles[type].split(' ')[1];
+  document.getElementById('addParentField').style.display = parents[type] ? '' : 'none';
+  if (parentLabels[type]) document.getElementById('addParentLabel').textContent = parentLabels[type];
+  document.getElementById('capacityField').style.display = type === 'level' ? '' : 'none';
+  document.getElementById('addModal').style.display = 'flex';
+}
+
+function openEdit(type, name) {
+  document.getElementById('editModalTitle').textContent = '✏️ Sửa ' + name;
+  document.getElementById('editModal').style.display = 'flex';
+}
+
+function openDelete() { document.getElementById('deleteModal').style.display = 'flex'; }
+
+// theme managed by _sidebar.js
+</script>
+<script src="_sidebar.js"></script>
+</body>
+</html>

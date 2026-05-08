@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+.kpi-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; transition:all 0.2s; cursor:pointer; }
+.kpi-card:hover { border-color:var(--border-active); transform:translateY(-1px); }
+.kpi-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px; }
+.kpi-value { font-size:26px;font-weight:700;margin-bottom:2px; }
+.kpi-label { font-size:12px;color:var(--text-muted);font-weight:500; }
+.kpi-trend { font-size:11px;margin-top:6px; }
+.sensor-bar { display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border); }
+.sensor-bar:last-child { border-bottom:none; }
+.sensor-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+.alert-row { display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border); }
+.alert-row:last-child { border-bottom:none; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sw-sidebar"></aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Dashboard</div>
+        <div style="font-size:12px;color:var(--text-muted)">Thứ Năm, 08/05/2026 — Cập nhật lúc 09:28</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm">🔔 <span class="badge badge-danger" style="margin-left:4px">3</span></button>
+        <button class="btn btn-ghost btn-sm">⟳ Làm mới</button>
+      </div>
+    </div>
+
+    <div class="page">
+      <!-- ROW 1: Sensor KPIs -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px">Môi trường & An toàn</div>
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--info-dim)">🌡️</div>
+          <div class="kpi-value" style="color:var(--info)">24.5°C</div>
+          <div class="kpi-label">Nhiệt độ trung bình</div>
+          <div class="kpi-trend" style="color:var(--success)">↑ +0.3° từ sáng</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--primary-dim)">💧</div>
+          <div class="kpi-value" style="color:var(--primary)">62%</div>
+          <div class="kpi-label">Độ ẩm trung bình</div>
+          <div class="kpi-trend" style="color:var(--text-muted)">Ổn định</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--success-dim)">🔥</div>
+          <div class="kpi-value" style="color:var(--success)">Bình thường</div>
+          <div class="kpi-label">PCCN — Phòng cháy</div>
+          <div class="kpi-trend" style="color:var(--success)">✅ Không có cảnh báo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--warning-dim)">👥</div>
+          <div class="kpi-value" style="color:var(--warning)">7</div>
+          <div class="kpi-label">Người trong kho</div>
+          <div class="kpi-trend" style="color:var(--text-muted)">Hôm nay: 24 lượt</div>
+        </div>
+      </div>
+
+      <!-- ROW 2: Năng lực -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px">Năng lực kho</div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="kpi-card">
+          <div class="row items-center justify-between mb-4">
+            <div class="kpi-label">Diện tích sử dụng</div>
+            <span class="badge badge-warning">Gần đầy</span>
+          </div>
+          <div class="kpi-value">680 / 850 m²</div>
+          <div class="progress" style="margin-top:12px"><div class="progress-bar warning" style="width:80%"></div></div>
+          <div class="kpi-trend" style="color:var(--text-muted)">80% — Còn 170m² khả dụng</div>
+        </div>
+        <div class="kpi-card">
+          <div class="row items-center justify-between mb-4">
+            <div class="kpi-label">Giá kệ (tầng)</div>
+            <span class="badge badge-success">Còn chỗ</span>
+          </div>
+          <div class="kpi-value">290 / 500</div>
+          <div class="progress" style="margin-top:12px"><div class="progress-bar" style="width:58%"></div></div>
+          <div class="kpi-trend" style="color:var(--text-muted)">58% — Còn 210 tầng trống</div>
+        </div>
+      </div>
+
+      <!-- ROW 3: Tồn kho tổng -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px">Tổng hợp tồn kho</div>
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng thiết bị ACTIVE</div>
+          <div class="kpi-value" style="color:var(--success)">2,847</div>
+          <div class="kpi-trend" style="color:var(--text-muted)">+50 trong tuần</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng giá trị tồn kho</div>
+          <div class="kpi-value" style="color:var(--primary)">15.7 tỷ</div>
+          <div class="kpi-trend" style="color:var(--success)">↑ +275 tr từ nhập mới</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Trang bị</div>
+          <div class="kpi-value">12.5 tỷ</div>
+          <div class="kpi-trend" style="color:var(--text-muted)">1,924 thiết bị</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Vật tư</div>
+          <div class="kpi-value">3.2 tỷ</div>
+          <div class="kpi-trend" style="color:var(--text-muted)">923 items</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- ROW 4: Cảnh báo -->
+        <div class="card">
+          <div class="card-title">⚠️ Cảnh báo tồn kho
+            <span class="badge badge-danger" style="margin-left:auto">5</span>
+          </div>
+          <div class="tabs">
+            <div class="tab active">Tồn thấp (3)</div>
+            <div class="tab">Hết hạn (1)</div>
+            <div class="tab">Tồn lâu (1)</div>
+          </div>
+          <div class="alert-row">
+            <span style="font-size:16px">🔴</span>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:500">UPS APC 1000VA</div>
+              <div class="text-muted text-sm">Tồn: 2 / Ngưỡng min: 5</div>
+            </div>
+            <span class="badge badge-danger">Tồn thấp</span>
+          </div>
+          <div class="alert-row">
+            <span style="font-size:16px">🟠</span>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:500">Switch HP 1910 24P</div>
+              <div class="text-muted text-sm">Tồn: 4 / Ngưỡng min: 5</div>
+            </div>
+            <span class="badge badge-warning">Tồn thấp</span>
+          </div>
+          <div class="alert-row">
+            <span style="font-size:16px">🟡</span>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:500">Cáp mạng Cat6 (cuộn)</div>
+              <div class="text-muted text-sm">Tồn: 8 / Ngưỡng min: 10</div>
+            </div>
+            <span class="badge badge-warning">Tồn thấp</span>
+          </div>
+        </div>
+
+        <!-- ROW 5: Tasks -->
+        <div class="card">
+          <div class="card-title">📋 Việc cần xử lý</div>
+          <div class="alert-row">
+            <div class="kpi-icon" style="background:var(--primary-dim);width:36px;height:36px;font-size:16px">📥</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13.5px">Phiếu nhập chờ submit</div>
+              <div class="text-muted text-sm">NK-20260508-003 — Viettel · 50 Router Cisco</div>
+            </div>
+            <span class="badge badge-orange">SCAN_DONE</span>
+          </div>
+          <div class="alert-row">
+            <div class="kpi-icon" style="background:var(--warning-dim);width:36px;height:36px;font-size:16px">📤</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13.5px">Phiếu xuất chờ submit</div>
+              <div class="text-muted text-sm">XK-20260508-001 — Phòng IT · 5 Switch</div>
+            </div>
+            <span class="badge badge-orange">SCAN_DONE</span>
+          </div>
+          <div class="alert-row">
+            <div class="kpi-icon" style="background:var(--info-dim);width:36px;height:36px;font-size:16px">📦</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13.5px">PENDING_QR chưa gán</div>
+              <div class="text-muted text-sm">Batch 003 · 2 Switch 24P chưa có vị trí</div>
+            </div>
+            <span class="badge badge-info">2 items</span>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+            <button class="btn btn-primary btn-sm w-full" style="justify-content:center">Xem tất cả tasks →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="_sidebar.js"></script>
+</body>
+</html>

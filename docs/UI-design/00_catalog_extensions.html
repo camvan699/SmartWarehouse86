@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mã mở rộng (A07) — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+.std-group-row td { background: var(--bg-card-2); font-weight: 600; }
+.ext-row td { padding-left: 28px; }
+.code { font-family: monospace; background: var(--bg-card-2); padding: 2px 7px; border-radius: 4px; font-size: 12px; }
+.code-std { color: var(--text-muted); }
+.code-ext { color: var(--info); }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sw-sidebar"></aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Mã mở rộng đơn vị (A07)</div>
+      <div style="font-size:11px;color:var(--text-muted)">1 mã chuẩn → nhiều mã mở rộng · Extension slug tự động tăng (NNN)</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="sw-theme-mount"></div>
+      <button class="btn btn-primary" onclick="document.getElementById('newModal').style.display='flex'">+ Tạo mã mở rộng</button>
+    </div>
+  </div>
+
+  <div style="padding:20px">
+
+    <!-- Thông tin quan hệ -->
+    <div class="alert alert-info" style="margin-bottom:16px">
+      ℹ️ <div>
+        <strong>Quan hệ dữ liệu: 1 Mã chuẩn → Nhiều Mã mở rộng</strong><br>
+        <span style="font-size:12px">
+          Mã chuẩn <span class="code code-std">A.03.04.01.001</span> có thể có nhiều mã mở rộng:
+          <span class="code code-ext">A.03.04.01.001.<strong>001</strong></span>
+          <span class="code code-ext">A.03.04.01.001.<strong>002</strong></span>
+          <span class="code code-ext">A.03.04.01.001.<strong>003</strong></span>
+          ... Extension slug NNN tự động tăng, không nhập tay (RULE_20).
+        </span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <span>🔍</span><input placeholder="Tìm theo mã hoặc tên..."/>
+      </div>
+      <select class="form-control" style="width:220px" onchange="filterStandard(this.value)">
+        <option value="">Tất cả mã chuẩn</option>
+        <option value="A.03.04.01.001">A.03.04.01.001 — Router mạng LAN</option>
+        <option value="A.03.04.02.001">A.03.04.02.001 — Switch Ethernet</option>
+        <option value="A.05.01.03.002">A.05.01.03.002 — Bộ lưu điện UPS</option>
+        <option value="A.03.02.01.001">A.03.02.01.001 — Máy tính xách tay</option>
+      </select>
+      <select class="form-control" style="width:180px">
+        <option>Tất cả loại</option>
+        <option>🔄 Thường xuyên</option>
+        <option>⚡ Đột xuất</option>
+        <option>🛡️ Dự phòng</option>
+      </select>
+      <select class="form-control" style="width:160px">
+        <option>Tất cả trạng thái</option>
+        <option>Hoạt động</option>
+        <option>Vô hiệu</option>
+      </select>
+    </div>
+
+    <!-- Bảng nhóm theo mã chuẩn — thể hiện 1:N -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã mở rộng</th>
+            <th>Tên thiết bị</th>
+            <th>Loại</th>
+            <th>Đơn vị</th>
+            <th>Giá hiện tại</th>
+            <th>Tồn kho</th>
+            <th>Thiết bị ACTIVE</th>
+            <th>Trạng thái</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- === Mã chuẩn A.03.04.01.001 — Router mạng LAN (3 mã mở rộng) === -->
+          <tr class="std-group-row">
+            <td colspan="9" style="padding:10px 14px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span>📁</span>
+                <span class="code code-std">A.03.04.01.001</span>
+                <span>— Router mạng LAN</span>
+                <span class="badge badge-primary" style="margin-left:4px">3 mã mở rộng</span>
+                <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">NNN tiếp theo: 004</span>
+              </div>
+            </td>
+          </tr>
+          <tr class="ext-row">
+            <td><span class="code code-ext">A.03.04.01.001.<strong>001</strong></span></td>
+            <td>Router Cisco Catalyst 2960X</td>
+            <td><span class="badge badge-primary">🔄 Thường xuyên</span></td>
+            <td>Cái</td>
+            <td style="font-weight:600">5,500,000 đ</td>
+            <td><span class="badge badge-success">250</span></td>
+            <td>248</td>
+            <td><span class="badge badge-success">Hoạt động</span></td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" onclick="showEdit()">✏️</button>
+              <button class="btn btn-ghost btn-sm" onclick="showPrice()">💰</button>
+            </div></td>
+          </tr>
+          <tr class="ext-row">
+            <td><span class="code code-ext">A.03.04.01.001.<strong>002</strong></span></td>
+            <td>Router Cisco ASR 1001-X</td>
+            <td><span class="badge badge-warning">⚡ Đột xuất</span></td>
+            <td>Cái</td>
+            <td style="font-weight:600">45,000,000 đ</td>
+            <td><span class="badge badge-success">12</span></td>
+            <td>10</td>
+            <td><span class="badge badge-success">Hoạt động</span></td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" onclick="showEdit()">✏️</button>
+              <button class="btn btn-ghost btn-sm" onclick="showPrice()">💰</button>
+            </div></td>
+          </tr>
+          <tr class="ext-row">
+            <td><span class="code code-ext">A.03.04.01.001.<strong>003</strong></span></td>
+            <td>Router Mikrotik hEX S</td>
+            <td><span class="badge badge-success" style="background:var(--success-dim);color:var(--success)">🛡️ Dự phòng</span></td>
+            <td>Cái</td>
+            <td style="font-weight:600">2,100,000 đ</td>
+            <td><span class="badge badge-warning">5</span></td>
+            <td>5</td>
+            <td><span class="badge badge-success">Hoạt động</span></td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" onclick="showEdit()">✏️</button>
+              <button class="btn btn-ghost btn-sm" onclick="showPrice()">💰</button>
+            </div></td>
+          </tr>
+
+          <!-- === Mã chuẩn A.03.04.02.001 — Switch Ethernet (2 mã mở rộng) === -->
+          <tr class="std-group-row">
+            <td colspan="9" style="padding:10px 14px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span>📁</span>
+                <span class="code code-std">A.03.04.02.001</span>
+                <span>— Switch Ethernet 24 cổng</span>
+                <span class="badge badge-primary" style="margin-left:4px">2 mã mở rộng</span>
+                <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">NNN tiếp theo: 003</span>
+              </div>
+            </td>
+          </tr>
+          <tr class="ext-row">
+            <td><span class="code code-ext">A.03.04.02.001.<strong>001</strong></span></td>
+            <td>Switch HP ProCurve 1910 24P</td>
+            <td><span class="badge badge-primary">🔄 Thường xuyên</span></td>
+            <td>Cái</td>
+            <td style="font-weight:600">3,200,000 đ</td>
+            <td><span class="badge badge-danger">4</span></td>
+            <td>90</td>
+            <td><span class="badge badge-success">Hoạt động</span></td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" onclick="showEdit()">✏️</button>
+              <button class="btn btn-ghost btn-sm" onclick="showPrice()">💰</button>
+            </div></td>
+          </tr>
+          <tr class="ext-row">
+            <td><span class="code code-ext">A.03.04.02.001.<strong>002</strong></span></td>
+            <td>Switch Cisco Catalyst 9200L</td>
+            <td><span class="badge badge-warning">⚡ Đột xuất</span></td>
+            <td>Cái</td>
+            <td style="font-weight:600">28,000,000 đ</td>
+            <td><span class="badge badge-success">8</span></td>
+            <td>8</td>
+            <td><span class="badge badge-success">Hoạt động</span></td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" onclick="showEdit()">✏️</button>
+              <button class="btn btn-ghost btn-sm" onclick="showPrice()">💰</button>
+            </div></td>
+          </tr>
+
+          <!-- === Mã chuẩn A.05.01.03.002 — UPS (1 mã mở rộng) === -->
+          <tr class="std-group-row">
+            <td colspan="9" style="padding:10px 14px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span>📁</span>
+                <span class="code code-std">A.05.01.03.002</span>
+                <span>— Bộ lưu điện UPS</span>
+                <span class="badge badge-warning" style="margin-left:4px">1 mã mở rộng</span>
+                <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">NNN tiếp theo: 002</span>
+              </div>
+            </td>
+          </tr>
+          <tr class="ext-row">
+            <td><span class="code code-ext">A.05.01.03.002.<strong>001</strong></span></td>
+            <td>UPS APC Smart-UPS 1000VA</td>
+            <td><span class="badge badge-success" style="background:var(--success-dim);color:var(--success)">🛡️ Dự phòng</span></td>
+            <td>Cái</td>
+            <td style="font-weight:600">8,000,000 đ</td>
+            <td><span class="badge badge-danger">2</span></td>
+            <td>45</td>
+            <td><span class="badge badge-success">Hoạt động</span></td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" onclick="showEdit()">✏️</button>
+              <button class="btn btn-ghost btn-sm" onclick="showPrice()">💰</button>
+            </div></td>
+          </tr>
+
+          <!-- === Mã chuẩn A.03.02.01.001 — Laptop (0 mã mở rộng) === -->
+          <tr class="std-group-row">
+            <td colspan="9" style="padding:10px 14px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span>📁</span>
+                <span class="code code-std">A.03.02.01.001</span>
+                <span>— Máy tính xách tay</span>
+                <span class="badge badge-danger" style="margin-left:4px">0 mã mở rộng</span>
+                <span style="margin-left:auto">
+                  <button class="btn btn-primary btn-sm" onclick="document.getElementById('newModal').style.display='flex'">+ Tạo mã mở rộng đầu tiên</button>
+                </span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="9" style="text-align:center;padding:16px;color:var(--text-dim);font-size:13px">
+              Chưa có mã mở rộng. Tạo mã đầu tiên sẽ có slug <span class="code">001</span>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+      <div style="font-size:12px;color:var(--text-muted)">
+        Tổng: <strong>6 mã mở rộng</strong> thuộc <strong>3 / 4 mã chuẩn</strong> đang có mở rộng
+      </div>
+      <div style="display:flex;gap:4px">
+        <button class="btn btn-ghost btn-sm">‹</button>
+        <button class="btn btn-primary btn-sm">1</button>
+        <button class="btn btn-ghost btn-sm">2</button>
+        <button class="btn btn-ghost btn-sm">›</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Tạo mã mở rộng mới -->
+<div id="newModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="width:520px">
+    <div class="modal-title">➕ Tạo mã mở rộng mới</div>
+    <div class="alert alert-info" style="margin-bottom:16px;font-size:12px">
+      ℹ️ Extension slug (NNN) tự động tăng — không thể nhập tay (RULE_20). Giá ban đầu bắt buộc (RULE_24).
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mã chuẩn cha *</label>
+      <select class="form-control" onchange="updatePreview(this.value)">
+        <option value="">-- Chọn mã chuẩn --</option>
+        <option value="A.03.04.01.001">A.03.04.01.001 — Router mạng LAN (tiếp theo: .004)</option>
+        <option value="A.03.04.02.001">A.03.04.02.001 — Switch Ethernet (tiếp theo: .003)</option>
+        <option value="A.05.01.03.002">A.05.01.03.002 — Bộ lưu điện UPS (tiếp theo: .002)</option>
+        <option value="A.03.02.01.001">A.03.02.01.001 — Máy tính xách tay (tiếp theo: .001)</option>
+      </select>
+    </div>
+    <div id="codePreview" style="display:none;background:var(--bg-card-2);border-radius:8px;padding:12px;margin-bottom:14px">
+      <div style="font-size:11px;color:var(--text-muted)">Mã mở rộng sẽ được tạo:</div>
+      <div id="previewCode" style="font-family:monospace;font-weight:700;font-size:15px;color:var(--info);margin-top:4px"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tên thiết bị *</label>
+      <input class="form-control" placeholder="VD: Router Cisco Catalyst 9300"/>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Loại hàng *</label>
+        <select class="form-control">
+          <option>🔄 Thường xuyên</option>
+          <option>⚡ Đột xuất</option>
+          <option>🛡️ Dự phòng</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Đơn vị *</label>
+        <input class="form-control" placeholder="cái / bộ / cuộn..."/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Giá ban đầu * <span style="font-weight:400;color:var(--danger)">(bắt buộc — RULE_24)</span></label>
+      <input class="form-control" type="number" placeholder="0 đồng"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Thông số kỹ thuật</label>
+      <textarea class="form-control" rows="2" placeholder="CPU, RAM, công suất..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('newModal').style.display='none'">Hủy</button>
+      <button class="btn btn-primary">✅ Tạo mã (TX-07)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sửa mã -->
+<div id="editModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">✏️ Sửa mã mở rộng</div>
+    <div style="background:var(--bg-card-2);border-radius:8px;padding:10px;margin-bottom:14px">
+      <div style="font-size:11px;color:var(--text-muted)">Mã (không thể thay đổi)</div>
+      <div style="font-family:monospace;font-weight:700;color:var(--info)">A.03.04.01.001.001</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Thuộc: A.03.04.01.001 — Router mạng LAN</div>
+    </div>
+    <div class="form-group"><label class="form-label">Tên thiết bị</label><input class="form-control" value="Router Cisco Catalyst 2960X"/></div>
+    <div class="form-group"><label class="form-label">Loại hàng</label>
+      <select class="form-control"><option selected>🔄 Thường xuyên</option><option>⚡ Đột xuất</option><option>🛡️ Dự phòng</option></select></div>
+    <div class="form-group"><label class="form-label">Đơn vị</label><input class="form-control" value="Cái"/></div>
+    <div class="form-group"><label class="form-label">Thông số kỹ thuật</label><textarea class="form-control" rows="2">24 cổng, PoE+, Layer 2</textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('editModal').style.display='none'">Hủy</button>
+      <button class="btn btn-danger btn-sm">Vô hiệu hóa</button>
+      <button class="btn btn-primary">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cập nhật giá -->
+<div id="priceModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">💰 Lịch sử & Cập nhật giá</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">A.03.04.01.001.001 — Router Cisco Catalyst 2960X</div>
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table>
+        <thead><tr><th>Giá</th><th>Hiệu lực từ</th><th>Đến</th><th>Nguồn</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:700;color:var(--success)">5,500,000 đ</td><td>01/03/2026</td><td><span class="badge badge-success">Hiện tại</span></td><td><span class="badge badge-primary">Nhập kho</span></td></tr>
+          <tr style="opacity:0.6"><td>5,000,000 đ</td><td>01/01/2026</td><td>28/02/2026</td><td><span class="badge badge-muted">Thủ công</span></td></tr>
+          <tr style="opacity:0.6"><td>4,800,000 đ</td><td>01/10/2025</td><td>31/12/2025</td><td><span class="badge badge-muted">Thủ công</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-weight:600;font-size:13px;margin-bottom:10px;padding-top:10px;border-top:1px solid var(--border)">Cập nhật giá mới</div>
+    <div class="alert alert-warning" style="margin-bottom:12px;font-size:12px">⚠️ Giá cũ sẽ được lưu lịch sử, không xóa được (RULE_27)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group" style="margin:0"><label class="form-label">Giá mới *</label><input class="form-control" type="number" placeholder="0"/></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Ngày hiệu lực *</label><input class="form-control" type="date" value="2026-05-08"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('priceModal').style.display='none'">Đóng</button>
+      <button class="btn btn-primary">💾 Lưu giá mới (TX-06)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showEdit(){ document.getElementById('editModal').style.display='flex'; }
+function showPrice(){ document.getElementById('priceModal').style.display='flex'; }
+
+function updatePreview(val){
+  const map = {
+    'A.03.04.01.001': 'A.03.04.01.001.004',
+    'A.03.04.02.001': 'A.03.04.02.001.003',
+    'A.05.01.03.002': 'A.05.01.03.002.002',
+    'A.03.02.01.001': 'A.03.02.01.001.001'
+  };
+  if(val && map[val]){
+    document.getElementById('codePreview').style.display='block';
+    document.getElementById('previewCode').textContent = map[val];
+  } else {
+    document.getElementById('codePreview').style.display='none';
+  }
+}
+
+function filterStandard(val){
+  document.querySelectorAll('.std-group-row, .ext-row, tbody tr:not(.std-group-row):not(.ext-row)').forEach(r=>{
+    r.style.display = '';
+  });
+}
+
+// theme managed by _sidebar.js
+</script>
+<script src="_sidebar.js"></script>
+</body>
+</html>

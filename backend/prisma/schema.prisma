@@ -1,0 +1,397 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String                @id @default(cuid()) @map("id")
+  username              String                @unique @map("username") @db.NVarChar(100)
+  passwordHash          String                @map("password_hash") @db.NVarChar(255)
+  fullName              String                @map("full_name") @db.NVarChar(200)
+  role                  String                @map("role") @db.NVarChar(50)
+  isActive              Boolean               @default(true) @map("is_active")
+  createdAt             DateTime              @default(now()) @map("created_at")
+  updatedAt             DateTime              @updatedAt @map("updated_at")
+  auditLogs             AuditLog[]            @relation("AuditActor")
+  priceHistoryCreated   CatalogPriceHistory[] @relation("PriceHistoryCreatedBy")
+  movements             InventoryMovement[]   @relation("MovementActor")
+  pickedIssueUnits      IssueItemUnit[]       @relation("IssueUnitPickedBy")
+  cancelledIssues       Issue[]               @relation("IssueCancelledBy")
+  createdIssues         Issue[]               @relation("IssueCreatedBy")
+  submittedIssues       Issue[]               @relation("IssueSubmittedBy")
+  voidedIssues          Issue[]               @relation("IssueVoidedBy")
+  confirmedReceiptUnits ReceiptItemUnit[]     @relation("ReceiptUnitConfirmedBy")
+  cancelledReceipts     Receipt[]             @relation("ReceiptCancelledBy")
+  createdReceipts       Receipt[]             @relation("ReceiptCreatedBy")
+  submittedReceipts     Receipt[]             @relation("ReceiptSubmittedBy")
+  voidedReceipts        Receipt[]             @relation("ReceiptVoidedBy")
+  syncRequests          SyncRequest[]         @relation("SyncRequestActor")
+
+  @@map("users")
+}
+
+model CatalogStandard {
+  id         String             @id @default(cuid()) @map("id")
+  code       String             @unique @map("code") @db.NVarChar(50)
+  name       String             @map("name") @db.NVarChar(255)
+  unit       String?            @map("unit") @db.NVarChar(50)
+  level      Int?               @map("level")
+  parentId   String?            @map("parent_id")
+  isActive   Boolean            @default(true) @map("is_active")
+  createdAt  DateTime           @default(now()) @map("created_at")
+  updatedAt  DateTime           @updatedAt @map("updated_at")
+  extensions CatalogExtension[]
+  parent     CatalogStandard?   @relation("CatalogStandardTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children   CatalogStandard[]  @relation("CatalogStandardTree")
+
+  @@index([parentId])
+  @@map("catalog_standards")
+}
+
+model CatalogExtension {
+  id            String                @id @default(cuid()) @map("id")
+  standardId    String                @map("standard_id")
+  extensionSlug String                @map("extension_slug") @db.NVarChar(3)
+  fullCode      String                @unique @map("full_code") @db.NVarChar(80)
+  name          String                @map("name") @db.NVarChar(255)
+  unit          String                @map("unit") @db.NVarChar(50)
+  itemTypeTag   String                @map("item_type_tag") @db.NVarChar(50)
+  specNotes     String?               @map("spec_notes")
+  isActive      Boolean               @default(true) @map("is_active")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+  standard      CatalogStandard       @relation(fields: [standardId], references: [id], onUpdate: NoAction)
+  prices        CatalogPriceHistory[]
+  issueItems    IssueItem[]
+  items         Item[]
+  receiptItems  ReceiptItem[]
+
+  @@unique([standardId, extensionSlug])
+  @@index([standardId])
+  @@map("catalog_extensions")
+}
+
+model CatalogPriceHistory {
+  id                 String           @id @default(cuid()) @map("id")
+  catalogExtensionId String           @map("catalog_extension_id")
+  unitPrice          Decimal          @map("unit_price") @db.Decimal(18, 2)
+  effectiveFrom      DateTime         @map("effective_from")
+  effectiveTo        DateTime?        @map("effective_to")
+  source             String           @map("source") @db.NVarChar(50)
+  createdById        String           @map("created_by_id")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  catalogExtension   CatalogExtension @relation(fields: [catalogExtensionId], references: [id], onUpdate: NoAction)
+  createdBy          User             @relation("PriceHistoryCreatedBy", fields: [createdById], references: [id], onUpdate: NoAction)
+
+  @@index([catalogExtensionId, effectiveFrom])
+  @@index([catalogExtensionId, effectiveTo])
+  @@index([createdById])
+  @@map("catalog_price_history")
+}
+
+model Zone {
+  id        String   @id @default(cuid()) @map("id")
+  code      String   @unique @map("code") @db.NVarChar(50)
+  name      String   @map("name") @db.NVarChar(150)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  aisles    Aisle[]
+
+  @@map("zones")
+}
+
+model Aisle {
+  id        String   @id @default(cuid()) @map("id")
+  zoneId    String   @map("zone_id")
+  code      String   @map("code") @db.NVarChar(50)
+  name      String   @map("name") @db.NVarChar(150)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  zone      Zone     @relation(fields: [zoneId], references: [id], onUpdate: NoAction)
+  shelves   Shelf[]
+
+  @@unique([zoneId, code])
+  @@index([zoneId])
+  @@map("aisles")
+}
+
+model Shelf {
+  id        String   @id @default(cuid()) @map("id")
+  aisleId   String   @map("aisle_id")
+  code      String   @map("code") @db.NVarChar(50)
+  name      String   @map("name") @db.NVarChar(150)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  levels    Level[]
+  aisle     Aisle    @relation(fields: [aisleId], references: [id], onUpdate: NoAction)
+
+  @@unique([aisleId, code])
+  @@index([aisleId])
+  @@map("shelves")
+}
+
+model Level {
+  id                    String              @id @default(cuid()) @map("id")
+  shelfId               String              @map("shelf_id")
+  code                  String              @map("code") @db.NVarChar(50)
+  name                  String              @map("name") @db.NVarChar(150)
+  capacity              Int?                @map("capacity")
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+  currentInventory      Inventory[]         @relation("InventoryCurrentLocation")
+  movementsFromLocation InventoryMovement[] @relation("MovementFromLocation")
+  movementsToLocation   InventoryMovement[] @relation("MovementToLocation")
+  shelf                 Shelf               @relation(fields: [shelfId], references: [id], onUpdate: NoAction)
+
+  @@unique([shelfId, code])
+  @@index([shelfId])
+  @@map("levels")
+}
+
+model Item {
+  id                 String              @id @default(cuid()) @map("id")
+  catalogExtensionId String              @map("catalog_extension_id")
+  qrCode             String              @unique @map("qr_code") @db.NVarChar(150)
+  serialNumber       String?             @map("serial_number") @db.NVarChar(100)
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  inventory          Inventory?          @relation("ItemInventory")
+  movements          InventoryMovement[]
+  issueUnits         IssueItemUnit[]
+  catalogExtension   CatalogExtension    @relation(fields: [catalogExtensionId], references: [id], onUpdate: NoAction)
+  receiptUnits       ReceiptItemUnit[]
+
+  @@index([catalogExtensionId])
+  @@index([serialNumber])
+  @@map("items")
+}
+
+model Inventory {
+  id                    String     @id @default(cuid()) @map("id")
+  itemId                String     @unique @map("item_id")
+  currentState          String     @map("current_state") @db.NVarChar(50)
+  currentLocationId     String?    @map("current_location_id")
+  reservedByIssueId     String?    @map("reserved_by_issue_id")
+  reservedByIssueItemId String?    @map("reserved_by_issue_item_id")
+  createdAt             DateTime   @default(now()) @map("created_at")
+  updatedAt             DateTime   @updatedAt @map("updated_at")
+  currentLocation       Level?     @relation("InventoryCurrentLocation", fields: [currentLocationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  item                  Item       @relation("ItemInventory", fields: [itemId], references: [id], onUpdate: NoAction)
+  reservedByIssue       Issue?     @relation("InventoryReservedByIssue", fields: [reservedByIssueId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reservedByIssueItem   IssueItem? @relation("InventoryReservedByIssueItem", fields: [reservedByIssueItemId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([currentState])
+  @@index([currentLocationId, currentState])
+  @@index([reservedByIssueId])
+  @@index([reservedByIssueItemId])
+  @@map("inventory")
+}
+
+model InventoryMovement {
+  id              BigInt              @id @default(autoincrement()) @map("id")
+  itemId          String              @map("item_id")
+  movementType    String              @map("movement_type") @db.NVarChar(50)
+  fromState       String?             @map("from_state") @db.NVarChar(50)
+  toState         String              @map("to_state") @db.NVarChar(50)
+  fromLocationId  String?             @map("from_location_id")
+  toLocationId    String?             @map("to_location_id")
+  documentType    String              @map("document_type") @db.NVarChar(50)
+  documentId      String?             @map("document_id")
+  documentLineId  String?             @map("document_line_id")
+  voidsMovementId BigInt?             @map("voids_movement_id")
+  actorId         String              @map("actor_id")
+  idempotencyKey  String              @unique @map("idempotency_key") @db.NVarChar(150)
+  reason          String?             @map("reason") @db.NVarChar(500)
+  metadataJson    String?             @map("metadata_json") @db.NVarChar(4000)
+  createdAt       DateTime            @default(now()) @map("created_at")
+  actor           User                @relation("MovementActor", fields: [actorId], references: [id], onUpdate: NoAction)
+  fromLocation    Level?              @relation("MovementFromLocation", fields: [fromLocationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  item            Item                @relation(fields: [itemId], references: [id], onUpdate: NoAction)
+  toLocation      Level?              @relation("MovementToLocation", fields: [toLocationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  voidsMovement   InventoryMovement?  @relation("MovementVoid", fields: [voidsMovementId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  voidedBy        InventoryMovement[] @relation("MovementVoid")
+
+  @@index([itemId, id])
+  @@index([documentType, documentId])
+  @@index([documentLineId])
+  @@index([actorId, createdAt])
+  @@index([fromLocationId])
+  @@index([toLocationId])
+  @@index([voidsMovementId])
+  @@map("inventory_movements")
+}
+
+model Receipt {
+  id            String        @id @default(cuid()) @map("id")
+  receiptNo     String        @unique @map("receipt_no") @db.NVarChar(50)
+  source        String?       @map("source") @db.NVarChar(255)
+  status        String        @default("DRAFT") @map("status") @db.NVarChar(50)
+  createdById   String        @map("created_by_id")
+  submittedById String?       @map("submitted_by_id")
+  cancelledById String?       @map("cancelled_by_id")
+  voidedById    String?       @map("voided_by_id")
+  submittedAt   DateTime?     @map("submitted_at")
+  cancelledAt   DateTime?     @map("cancelled_at")
+  voidedAt      DateTime?     @map("voided_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  items         ReceiptItem[]
+  cancelledBy   User?         @relation("ReceiptCancelledBy", fields: [cancelledById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdBy     User          @relation("ReceiptCreatedBy", fields: [createdById], references: [id], onUpdate: NoAction)
+  submittedBy   User?         @relation("ReceiptSubmittedBy", fields: [submittedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  voidedBy      User?         @relation("ReceiptVoidedBy", fields: [voidedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([createdById])
+  @@index([submittedById])
+  @@index([cancelledById])
+  @@index([voidedById])
+  @@map("receipts")
+}
+
+model ReceiptItem {
+  id                 String            @id @default(cuid()) @map("id")
+  receiptId          String            @map("receipt_id")
+  catalogExtensionId String            @map("catalog_extension_id")
+  quantityRequested  Int               @map("quantity_requested")
+  unitPrice          Decimal           @map("unit_price") @db.Decimal(18, 2)
+  createdAt          DateTime          @default(now()) @map("created_at")
+  units              ReceiptItemUnit[]
+  catalogExtension   CatalogExtension  @relation(fields: [catalogExtensionId], references: [id], onUpdate: NoAction)
+  receipt            Receipt           @relation(fields: [receiptId], references: [id], onUpdate: NoAction)
+
+  @@index([receiptId])
+  @@index([catalogExtensionId])
+  @@map("receipt_items")
+}
+
+model ReceiptItemUnit {
+  id            String      @id @default(cuid()) @map("id")
+  receiptItemId String      @map("receipt_item_id")
+  itemId        String      @map("item_id")
+  status        String      @default("ACTIVE") @map("status") @db.NVarChar(50)
+  confirmedById String?     @map("confirmed_by_id")
+  confirmedAt   DateTime?   @map("confirmed_at")
+  submittedAt   DateTime?   @map("submitted_at")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  confirmedBy   User?       @relation("ReceiptUnitConfirmedBy", fields: [confirmedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  item          Item        @relation(fields: [itemId], references: [id], onUpdate: NoAction)
+  receiptItem   ReceiptItem @relation(fields: [receiptItemId], references: [id], onUpdate: NoAction)
+
+  @@unique([receiptItemId, itemId])
+  @@index([itemId])
+  @@index([status])
+  @@index([confirmedById])
+  @@map("receipt_item_units")
+}
+
+model Issue {
+  id                String      @id @default(cuid()) @map("id")
+  issueNo           String      @unique @map("issue_no") @db.NVarChar(50)
+  receiverUnit      String?     @map("receiver_unit") @db.NVarChar(255)
+  status            String      @default("DRAFT") @map("status") @db.NVarChar(50)
+  createdById       String      @map("created_by_id")
+  submittedById     String?     @map("submitted_by_id")
+  cancelledById     String?     @map("cancelled_by_id")
+  voidedById        String?     @map("voided_by_id")
+  submittedAt       DateTime?   @map("submitted_at")
+  cancelledAt       DateTime?   @map("cancelled_at")
+  voidedAt          DateTime?   @map("voided_at")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+  reservedInventory Inventory[] @relation("InventoryReservedByIssue")
+  items             IssueItem[]
+  cancelledBy       User?       @relation("IssueCancelledBy", fields: [cancelledById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdBy         User        @relation("IssueCreatedBy", fields: [createdById], references: [id], onUpdate: NoAction)
+  submittedBy       User?       @relation("IssueSubmittedBy", fields: [submittedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  voidedBy          User?       @relation("IssueVoidedBy", fields: [voidedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([createdById])
+  @@index([submittedById])
+  @@index([cancelledById])
+  @@index([voidedById])
+  @@map("issues")
+}
+
+model IssueItem {
+  id                 String           @id @default(cuid()) @map("id")
+  issueId            String           @map("issue_id")
+  catalogExtensionId String           @map("catalog_extension_id")
+  quantityRequested  Int              @map("quantity_requested")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  reservedInventory  Inventory[]      @relation("InventoryReservedByIssueItem")
+  units              IssueItemUnit[]
+  catalogExtension   CatalogExtension @relation(fields: [catalogExtensionId], references: [id], onUpdate: NoAction)
+  issue              Issue            @relation(fields: [issueId], references: [id], onUpdate: NoAction)
+
+  @@index([issueId])
+  @@index([catalogExtensionId])
+  @@map("issue_items")
+}
+
+model IssueItemUnit {
+  id          String    @id @default(cuid()) @map("id")
+  issueItemId String    @map("issue_item_id")
+  itemId      String    @map("item_id")
+  status      String    @default("ACTIVE") @map("status") @db.NVarChar(50)
+  pickedById  String?   @map("picked_by_id")
+  pickedAt    DateTime? @map("picked_at")
+  submittedAt DateTime? @map("submitted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  issueItem   IssueItem @relation(fields: [issueItemId], references: [id], onUpdate: NoAction)
+  item        Item      @relation(fields: [itemId], references: [id], onUpdate: NoAction)
+  pickedBy    User?     @relation("IssueUnitPickedBy", fields: [pickedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([issueItemId, itemId])
+  @@index([itemId])
+  @@index([status])
+  @@index([pickedById])
+  @@map("issue_item_units")
+}
+
+model AuditLog {
+  id           String   @id @default(cuid()) @map("id")
+  actorId      String?  @map("actor_id")
+  actionType   String   @map("action_type") @db.NVarChar(100)
+  entityType   String   @map("entity_type") @db.NVarChar(100)
+  entityId     String?  @map("entity_id") @db.NVarChar(100)
+  oldValueJson String?  @map("old_value_json") @db.NVarChar(4000)
+  newValueJson String?  @map("new_value_json") @db.NVarChar(4000)
+  requestId    String?  @map("request_id") @db.NVarChar(100)
+  ipAddress    String?  @map("ip_address") @db.NVarChar(100)
+  userAgent    String?  @map("user_agent") @db.NVarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+  actor        User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([requestId])
+  @@map("audit_logs")
+}
+
+model SyncRequest {
+  id             String   @id @default(cuid()) @map("id")
+  idempotencyKey String   @unique @map("idempotency_key") @db.NVarChar(150)
+  deviceId       String?  @map("device_id") @db.NVarChar(100)
+  actorId        String?  @map("actor_id")
+  operationType  String   @map("operation_type") @db.NVarChar(100)
+  status         String   @map("status") @db.NVarChar(50)
+  requestJson    String?  @map("request_json") @db.NVarChar(4000)
+  responseJson   String?  @map("response_json") @db.NVarChar(4000)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  actor          User?    @relation("SyncRequestActor", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([deviceId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("sync_requests")
+}

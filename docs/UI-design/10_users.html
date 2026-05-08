@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý Users — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sw-sidebar"></aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">Quản lý tài khoản (A02)</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="document.getElementById('newUserModal').style.display='flex'">+ Tạo tài khoản</button>
+      </div>
+    </div>
+    <div class="page">
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="stat"><div class="stat-label">Tổng tài khoản</div><div class="stat-value">12</div></div>
+        <div class="stat"><div class="stat-label">Admin</div><div class="stat-value" style="color:var(--danger)">2</div></div>
+        <div class="stat"><div class="stat-label">Manager</div><div class="stat-value" style="color:var(--primary)">3</div></div>
+        <div class="stat"><div class="stat-label">Thủ kho</div><div class="stat-value" style="color:var(--warning)">5</div></div>
+      </div>
+      <div class="row gap-2" style="margin-bottom:16px">
+        <div class="search-bar" style="flex:1"><span>🔍</span><input placeholder="Tìm theo tên hoặc username..."/></div>
+        <select class="form-control" style="width:160px"><option>Tất cả role</option><option>Admin</option><option>Manager</option><option>Thủ kho</option><option>Viewer</option></select>
+        <select class="form-control" style="width:160px"><option>Tất cả trạng thái</option><option>Đang hoạt động</option><option>Đã vô hiệu</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Role</th><th>Lần đăng nhập cuối</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;background:var(--danger-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--danger)">ADM</div><span style="font-family:monospace">admin</span></div></td>
+              <td>Nguyễn Quản Trị</td>
+              <td><span class="badge badge-danger">Admin</span></td>
+              <td class="text-muted text-sm">08/05/2026 09:00</td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><div class="row gap-2"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('editUserModal').style.display='flex'">✏️</button></div></td>
+            </tr>
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;background:var(--primary-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--primary)">MGR</div><span style="font-family:monospace">manager01</span></div></td>
+              <td>Nguyễn Văn A</td>
+              <td><span class="badge badge-primary">Manager</span></td>
+              <td class="text-muted text-sm">08/05/2026 08:55</td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><div class="row gap-2"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('editUserModal').style.display='flex'">✏️</button><button class="btn btn-ghost btn-sm">🔒</button></div></td>
+            </tr>
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;background:var(--warning-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--warning)">TK</div><span style="font-family:monospace">thukho01</span></div></td>
+              <td>Trần Thị C</td>
+              <td><span class="badge badge-warning">Thủ kho</span></td>
+              <td class="text-muted text-sm">08/05/2026 07:30</td>
+              <td><span class="badge badge-success">Hoạt động</span></td>
+              <td><div class="row gap-2"><button class="btn btn-ghost btn-sm">✏️</button><button class="btn btn-ghost btn-sm">🔒</button></div></td>
+            </tr>
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;background:rgba(255,255,255,0.06);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text-muted)">VW</div><span style="font-family:monospace">viewer01</span></div></td>
+              <td>Lê Thành D</td>
+              <td><span class="badge badge-muted">Viewer</span></td>
+              <td class="text-muted text-sm">05/05/2026 14:00</td>
+              <td><span class="badge badge-danger">Vô hiệu</span></td>
+              <td><div class="row gap-2"><button class="btn btn-ghost btn-sm">✏️</button><button class="btn btn-success btn-sm">🔓 Kích hoạt</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="newUserModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">👤 Tạo tài khoản mới</div>
+    <div class="form-group"><label class="form-label">Tên đăng nhập *</label><input class="form-control" placeholder="username (không dấu, không cách)"/></div>
+    <div class="form-group"><label class="form-label">Họ và tên *</label><input class="form-control" placeholder="Họ tên đầy đủ"/></div>
+    <div class="form-group"><label class="form-label">Role *</label>
+      <select class="form-control"><option>-- Chọn role --</option><option>Admin</option><option>Manager</option><option>Thủ kho</option><option>Viewer</option></select></div>
+    <div class="form-group"><label class="form-label">Mật khẩu tạm *</label><input class="form-control" type="password" placeholder="Người dùng phải đổi sau lần đầu đăng nhập"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('newUserModal').style.display='none'">Hủy</button>
+      <button class="btn btn-primary">✅ Tạo tài khoản</button>
+    </div>
+  </div>
+</div>
+
+<div id="editUserModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal">
+    <div class="modal-title">✏️ Sửa tài khoản — manager01</div>
+    <div class="form-group"><label class="form-label">Họ và tên</label><input class="form-control" value="Nguyễn Văn A"/></div>
+    <div class="form-group"><label class="form-label">Role</label>
+      <select class="form-control"><option>Admin</option><option selected>Manager</option><option>Thủ kho</option><option>Viewer</option></select></div>
+    <div class="alert alert-warning" style="margin-top:12px">⚠️ Thay đổi role sẽ có hiệu lực ngay lần đăng nhập tiếp theo.</div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('editUserModal').style.display='none'">Hủy</button>
+      <button class="btn btn-danger btn-sm">🔒 Vô hiệu hóa</button>
+      <button class="btn btn-primary">💾 Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+<script src="_sidebar.js"></script>
+</body>
+</html>

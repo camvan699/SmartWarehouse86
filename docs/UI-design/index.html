@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Warehouse — UI Design</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+.hero { text-align:center; padding: 60px 24px 40px; }
+.hero h1 { font-size: 36px; font-weight: 800; margin-bottom: 12px; }
+.hero h1 span { color: var(--primary); }
+.hero p { color: var(--text-muted); max-width: 520px; margin: 0 auto 32px; font-size: 15px; }
+.modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; padding: 0 24px 40px; max-width: 1100px; margin: 0 auto; }
+.module-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: all 0.2s; }
+.module-card:hover { border-color: var(--border-active); transform: translateY(-2px); box-shadow: var(--shadow); }
+.module-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.module-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.module-desc { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; line-height: 1.5; }
+.module-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.module-link { text-decoration: none; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px; background: var(--bg-card-2); border: 1px solid var(--border); color: var(--text-muted); transition: all 0.15s; }
+.module-link:hover { border-color: var(--primary); color: var(--primary); }
+.phase-label { font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; padding: 24px 24px 8px; max-width: 1100px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div style="background:var(--bg-card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100">
+  <span style="font-weight:800;font-size:18px">🏭 <span style="color:var(--primary)">Smart</span>Warehouse</span>
+  <span style="margin-left:auto;font-size:12px;color:var(--text-muted)">UI Design Prototype — v1</span>
+</div>
+
+<div class="hero">
+  <h1>UI <span>Design</span> Screens</h1>
+  <p>Prototype giao diện cho toàn bộ 91 features của hệ thống Smart Warehouse. Click vào từng screen để xem.</p>
+  <div class="row" style="justify-content:center;gap:12px">
+    <span class="badge badge-success">✅ 23 screens</span>
+    <span class="badge badge-primary">🖥️ PC Web</span>
+    <span class="badge badge-warning">📱 PDA</span>
+  </div>
+</div>
+
+<div style="max-width:1100px;margin:0 auto">
+<p class="phase-label">🔴 Giai đoạn 0 — Prerequisite</p>
+</div>
+<div class="modules">
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--danger)">M00 · Prerequisite</div>
+    <div class="module-title">Catalog Management</div>
+    <div class="module-desc">Danh mục thiết bị 2 tầng: mã chuẩn + mã mở rộng + lịch sử giá. F-00-01 → F-00-09</div>
+    <div class="module-links">
+      <a class="module-link" href="00_catalog_standards.html">Mã chuẩn (A06)</a>
+      <a class="module-link" href="00_catalog_extensions.html">Mã mở rộng (A07)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--danger)">M10 · Prerequisite</div>
+    <div class="module-title">Đăng nhập & Quản lý Users</div>
+    <div class="module-desc">Auth JWT, phân quyền 4 roles: Admin / Manager / Thủ kho / Viewer. F-10-01 → F-10-07</div>
+    <div class="module-links">
+      <a class="module-link" href="10_login.html">Đăng nhập</a>
+      <a class="module-link" href="10_users.html">Quản lý Users (A02)</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1100px;margin:0 auto">
+<p class="phase-label">🟠 Giai đoạn 1 — Nền tảng kho</p>
+</div>
+<div class="modules">
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--orange)">M01 · QR Identity</div>
+    <div class="module-title">Quản lý QR & Tìm kiếm thiết bị</div>
+    <div class="module-desc">Tạo QR, in nhãn, tra cứu thiết bị theo QR/serial. F-01-01 → F-01-06</div>
+    <div class="module-links">
+      <a class="module-link" href="01_qr_identity.html">QR & Tra cứu (W17)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--orange)">M02 · Location</div>
+    <div class="module-title">Cấu trúc kho & Bản đồ</div>
+    <div class="module-desc">Tổng quan nhà kho, CRUD Khu/Dãy/Kệ/Tầng, bản đồ mặt bằng. F-02-01 → F-02-09</div>
+    <div class="module-links">
+      <a class="module-link" href="02_warehouse_overview.html">🏢 Tổng quan nhà kho</a>
+      <a class="module-link" href="02_warehouse_overview.html">📦 Tổng quan hàng hóa</a>
+      <a class="module-link" href="02_location_items.html">🔍 Hàng theo vị trí</a>
+      <a class="module-link" href="02_locations.html">📍 Cấu trúc vị trí (A01)</a>
+      <a class="module-link" href="02_warehouse_map.html">Bản đồ (W07)</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1100px;margin:0 auto">
+<p class="phase-label">🟡 Giai đoạn 2 — Khởi tạo dữ liệu</p>
+</div>
+<div class="modules">
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--warning)">M03 · Seeding — PC</div>
+    <div class="module-title">Khởi tạo tồn kho (Web)</div>
+    <div class="module-desc">Import Excel, preview validate, tạo PENDING_QR, xuất PDF QR sheet. F-03-01 → F-03-06</div>
+    <div class="module-links">
+      <a class="module-link" href="03_seeding_web.html">Import Excel (W23)</a>
+      <a class="module-link" href="03_seeding_pending.html">PENDING_QR List (W24)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--warning)">M03 · Seeding — PDA</div>
+    <div class="module-title">Gán vị trí (PDA)</div>
+    <div class="module-desc">PDA scan QR → chọn vị trí → TX-08 → item ACTIVE. F-03-07 → F-03-10</div>
+    <div class="module-links">
+      <a class="module-link" href="03_seeding_pda.html">PDA Gán vị trí (P21–P23)</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1100px;margin:0 auto">
+<p class="phase-label">🔵 Giai đoạn 3 — Vận hành hàng ngày</p>
+</div>
+<div class="modules">
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--primary)">M04 · Import — PC</div>
+    <div class="module-title">Phiếu nhập kho (Web)</div>
+    <div class="module-desc">Tạo phiếu, thêm hạng mục + đơn giá, chuyển OPEN, review & submit. F-04-01 → F-04-03, F-04-09–12</div>
+    <div class="module-links">
+      <a class="module-link" href="04_import_web.html">Quản lý phiếu nhập (W13/W14)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--primary)">M04 · Import — PDA</div>
+    <div class="module-title">Scan nhập kho (PDA)</div>
+    <div class="module-desc">Xem phiếu OPEN, scan QR từng item, chọn vị trí, báo SCAN_DONE. F-04-04 → F-04-08</div>
+    <div class="module-links">
+      <a class="module-link" href="04_import_pda.html">PDA Scan nhập (P03–P07)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--primary)">M05 · Export — PC</div>
+    <div class="module-title">Phiếu xuất kho (Web)</div>
+    <div class="module-desc">Tạo phiếu xuất, hạng mục + vị trí gợi ý, review & submit. F-05-01 → F-05-03, F-05-09–11</div>
+    <div class="module-links">
+      <a class="module-link" href="05_export_web.html">Quản lý phiếu xuất (W15/W16)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--primary)">M05 · Export — PDA</div>
+    <div class="module-title">Xác nhận xuất kho (PDA)</div>
+    <div class="module-desc">Đến kệ, quét QR xác nhận đúng hàng (bắt buộc), ghi SL thực. F-05-04 → F-05-08</div>
+    <div class="module-links">
+      <a class="module-link" href="05_export_pda.html">PDA Scan xuất (P08–P12)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--info)">M08 · Audit Log</div>
+    <div class="module-title">Nhật ký hoạt động</div>
+    <div class="module-desc">Xem audit log bất biến, filter theo actor/action/thời gian. F-08-01 → F-08-02</div>
+    <div class="module-links">
+      <a class="module-link" href="08_audit_log.html">Audit Log (W18)</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1100px;margin:0 auto">
+<p class="phase-label">🟢 Giai đoạn 4 — Kiểm kê</p>
+</div>
+<div class="modules">
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--success)">M09 · Inventory Check</div>
+    <div class="module-title">Kiểm kê kho (PDA)</div>
+    <div class="module-desc">Tạo phiên, offline scan, xem chênh lệch, ghi nguyên nhân, đóng phiên. F-09-01 → F-09-07</div>
+    <div class="module-links">
+      <a class="module-link" href="09_inventory_check.html">PDA Kiểm kê (P13–P17)</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1100px;margin:0 auto">
+<p class="phase-label">⚪ Giai đoạn 5 — Visibility</p>
+</div>
+<div class="modules">
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--text-muted)">M12 · Dashboard</div>
+    <div class="module-title">C-level Dashboard</div>
+    <div class="module-desc">5 ROW KPI: môi trường, năng lực kho, tồn kho, cảnh báo, tasks. F-12-01 → F-12-07</div>
+    <div class="module-links">
+      <a class="module-link" href="12_dashboard.html">Dashboard (W01–W12)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--text-muted)">M13 · Reports</div>
+    <div class="module-title">Báo cáo</div>
+    <div class="module-desc">Báo cáo giá trị tồn kho, theo vị trí, lịch sử mã hàng, xuất Excel/PDF. F-13-01 → F-13-06</div>
+    <div class="module-links">
+      <a class="module-link" href="13_reports.html">Báo cáo (W19–W22)</a>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-tag" style="color:var(--text-muted)">M14 · Sensor</div>
+    <div class="module-title">Cảm biến môi trường</div>
+    <div class="module-desc">Nhiệt độ, độ ẩm, PCCN, camera counter — alert tức thì. F-14-01 → F-14-05</div>
+    <div class="module-links">
+      <a class="module-link" href="14_sensors.html">Sensor & Alert (W03–W06)</a>
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align:center;padding:24px;color:var(--text-dim);font-size:12px;border-top:1px solid var(--border);margin-top:24px">
+  Smart Warehouse v1 · UI Design Prototype · 2026
+</div>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDA — Scan Nhập Kho</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+body{display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;background:var(--bg);gap:32px;flex-wrap:wrap}
+.screen{display:none}.screen.active{display:flex;flex-direction:column}
+.pda-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pda-label{font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.cam-view{background:linear-gradient(135deg,#1a1d27,#0d1117);border:2px solid var(--border);border-radius:12px;height:200px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.cam-corner{position:absolute;width:24px;height:24px;border-color:var(--primary);border-style:solid;border-width:0}
+.cam-corner.tl{top:12px;left:12px;border-top-width:3px;border-left-width:3px}
+.cam-corner.tr{top:12px;right:12px;border-top-width:3px;border-right-width:3px}
+.cam-corner.bl{bottom:12px;left:12px;border-bottom-width:3px;border-left-width:3px}
+.cam-corner.br{bottom:12px;right:12px;border-bottom-width:3px;border-right-width:3px}
+.scan-line{position:absolute;width:80%;height:2px;background:var(--primary);opacity:0.7;animation:scanAnim 2s infinite}
+@keyframes scanAnim{0%{top:20%}50%{top:80%}100%{top:20%}}
+.item-card{background:var(--bg-card-2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.loc-btn{background:var(--bg-card-2);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;cursor:pointer;transition:all 0.15s;font-size:13px}
+.loc-btn:hover,.loc-btn.selected{background:var(--primary-dim);border-color:var(--primary);color:var(--primary)}
+</style>
+</head>
+<body>
+
+<!-- Screen Nav -->
+<div style="position:fixed;top:0;left:0;right:0;background:var(--bg-card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;gap:8px;z-index:100;flex-wrap:wrap">
+  <span style="font-weight:700;margin-right:12px">📱 PDA — Nhập kho</span>
+  <button class="btn btn-sm" id="btn-p03" onclick="show('p03')" style="background:var(--primary);color:#fff">P03 Danh sách</button>
+  <button class="btn btn-ghost btn-sm" id="btn-p04" onclick="show('p04')">P04 Chi tiết phiếu</button>
+  <button class="btn btn-ghost btn-sm" id="btn-p05" onclick="show('p05')">P05 Scan QR</button>
+  <button class="btn btn-ghost btn-sm" id="btn-p06" onclick="show('p06')">P06 Chọn vị trí</button>
+  <button class="btn btn-ghost btn-sm" id="btn-p07" onclick="show('p07')">P07 Xác nhận xong</button>
+  <a class="btn btn-ghost btn-sm" href="index.html">← Trang chủ</a>
+</div>
+
+<div style="margin-top:80px;width:100%;display:flex;gap:32px;justify-content:center;flex-wrap:wrap">
+
+<!-- P03 -->
+<div class="pda-wrap">
+  <div class="pda-label">P03 — Danh sách phiếu OPEN</div>
+  <div class="pda-frame" id="p03">
+    <div class="pda-header">
+      <div class="pda-title">📥 Phiếu nhập kho</div>
+    </div>
+    <div class="pda-body">
+      <div class="item-card" style="border-color:var(--primary)" onclick="show('p04')">
+        <div style="font-weight:700;margin-bottom:4px">NK-20260507-002</div>
+        <div class="text-muted text-sm">NCC Minh Phúc · 30 items</div>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+          <span class="badge badge-info">SCANNING</span>
+          <div class="progress" style="width:80px"><div class="progress-bar" style="width:60%"></div></div>
+        </div>
+      </div>
+      <div class="item-card" onclick="show('p04')">
+        <div style="font-weight:700;margin-bottom:4px">NK-20260508-005</div>
+        <div class="text-muted text-sm">Công ty XYZ · 15 items</div>
+        <div style="margin-top:8px"><span class="badge badge-primary">OPEN</span></div>
+      </div>
+    </div>
+    <div class="pda-nav">
+      <div class="pda-nav-item active">📥<span>Nhập kho</span></div>
+      <div class="pda-nav-item">📤<span>Xuất kho</span></div>
+      <div class="pda-nav-item">🏠<span>Home</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- P04 -->
+<div class="pda-wrap">
+  <div class="pda-label">P04 — Chi tiết phiếu & hạng mục</div>
+  <div class="pda-frame" id="p04" style="display:none">
+    <div class="pda-header">
+      <div class="pda-back" onclick="show('p03')">← Back</div>
+      <div class="pda-title">NK-20260507-002</div>
+    </div>
+    <div class="pda-body">
+      <div style="background:var(--bg-card-2);border-radius:8px;padding:12px;margin-bottom:14px">
+        <div class="text-muted text-sm">NCC Minh Phúc · Ngày: 07/05/2026</div>
+        <div style="margin-top:8px;display:flex;justify-content:space-between">
+          <span class="text-sm">Tiến độ: 18/30</span>
+          <div class="progress" style="width:80px"><div class="progress-bar" style="width:60%"></div></div>
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:8px">HẠNG MỤC</div>
+      <div class="item-card" onclick="show('p05')" style="cursor:pointer">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <strong style="font-size:13px">Router Cisco 2960X</strong>
+          <span class="badge badge-success">20/20 ✅</span>
+        </div>
+        <div class="text-muted text-sm" style="font-family:monospace">A.03.04.01.001.001</div>
+      </div>
+      <div class="item-card" onclick="show('p05')" style="cursor:pointer;border-color:var(--primary)">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <strong style="font-size:13px">Switch HP 1910</strong>
+          <span class="badge badge-info">-2/10 ⏳</span>
+        </div>
+        <div class="text-muted text-sm" style="font-family:monospace">A.03.04.02.001.001</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px;width:100%;justify-content:center" onclick="event.stopPropagation();show('p05')">🔍 Scan item này</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- P05 -->
+<div class="pda-wrap">
+  <div class="pda-label">P05 — Quét QR thiết bị</div>
+  <div class="pda-frame" id="p05" style="display:none">
+    <div class="pda-header">
+      <div class="pda-back" onclick="show('p04')">← Back</div>
+      <div class="pda-title">Quét QR item</div>
+    </div>
+    <div class="pda-body">
+      <div style="background:var(--bg-card-2);border-radius:8px;padding:10px;margin-bottom:14px;text-align:center">
+        <div class="text-sm text-muted">Đang scan cho:</div>
+        <div style="font-weight:600">Switch HP 1910 · Còn 8 item</div>
+      </div>
+      <div class="cam-view" style="margin-bottom:14px">
+        <div class="cam-corner tl"></div><div class="cam-corner tr"></div>
+        <div class="cam-corner bl"></div><div class="cam-corner br"></div>
+        <div class="scan-line"></div>
+        <div style="color:var(--text-dim);font-size:12px">📷 Camera active</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:14px">— hoặc nhập thủ công —</div>
+      <div style="display:flex;gap:8px">
+        <input class="form-control" placeholder="Nhập serial / mã QR..." style="flex:1"/>
+        <button class="btn btn-primary" onclick="show('p06')">Tìm</button>
+      </div>
+    </div>
+    <div class="pda-footer">
+      <div style="text-align:center;color:var(--text-muted);font-size:13px">Hướng camera vào mã QR trên thiết bị</div>
+    </div>
+  </div>
+</div>
+
+<!-- P06 -->
+<div class="pda-wrap">
+  <div class="pda-label">P06 — Chọn vị trí đặt</div>
+  <div class="pda-frame" id="p06" style="display:none">
+    <div class="pda-header">
+      <div class="pda-back" onclick="show('p05')">← Back</div>
+      <div class="pda-title">Gán vị trí</div>
+    </div>
+    <div class="pda-body">
+      <div style="background:var(--success-dim);border:1px solid var(--success);border-radius:8px;padding:12px;margin-bottom:14px">
+        <div style="color:var(--success);font-weight:700;margin-bottom:4px">✅ QR nhận dạng được</div>
+        <div style="font-weight:600">Switch HP ProCurve 24P</div>
+        <div class="text-muted text-sm">Serial: SW-2026-003</div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:8px">CHỌN VỊ TRÍ ĐẶT</div>
+      <div class="form-group"><label class="form-label">Khu</label>
+        <select class="form-control"><option>Khu A</option><option>Khu B</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Dãy</label>
+        <select class="form-control"><option>Dãy A1</option><option>Dãy A2</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Kệ</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          <div class="loc-btn selected">K01</div><div class="loc-btn">K02</div><div class="loc-btn">K03</div>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Tầng</label>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div class="loc-btn">T1</div><div class="loc-btn selected">T2</div><div class="loc-btn">T3</div><div class="loc-btn">T4</div>
+        </div>
+      </div>
+    </div>
+    <div class="pda-footer">
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+        <button class="btn btn-ghost" onclick="show('p05')">Hủy</button>
+        <button class="btn btn-success" onclick="show('p07')" style="justify-content:center">✅ Xác nhận vị trí</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- P07 -->
+<div class="pda-wrap">
+  <div class="pda-label">P07 — Hoàn tất & Báo xong</div>
+  <div class="pda-frame" id="p07" style="display:none">
+    <div class="pda-header">
+      <div class="pda-back" onclick="show('p04')">← Back</div>
+      <div class="pda-title">Tiến độ scan</div>
+    </div>
+    <div class="pda-body">
+      <div style="text-align:center;padding:24px 0">
+        <div style="font-size:48px;margin-bottom:8px">📦</div>
+        <div style="font-weight:700;font-size:18px">30 / 30</div>
+        <div class="text-muted text-sm">Tất cả items đã quét xong</div>
+      </div>
+      <div class="progress" style="height:10px;margin-bottom:20px"><div class="progress-bar success" style="width:100%"></div></div>
+      <div class="item-card">
+        <div style="display:flex;justify-content:space-between"><span>Router Cisco 2960X</span><span class="badge badge-success">20/20</span></div>
+      </div>
+      <div class="item-card">
+        <div style="display:flex;justify-content:space-between"><span>Switch HP 1910</span><span class="badge badge-success">10/10</span></div>
+      </div>
+    </div>
+    <div class="pda-footer">
+      <div class="alert alert-info" style="margin-bottom:12px;font-size:12px">ℹ️ PC Web sẽ review và Submit phiếu. PDA không Submit được (RULE_33)</div>
+      <button class="btn btn-success" style="width:100%;justify-content:center;font-size:15px">✅ Báo SCAN_DONE</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id){
+  ['p03','p04','p05','p06','p07'].forEach(s=>{
+    var el=document.getElementById(s);
+    if(el) el.style.display=s===id?'flex':'none';
+    var btn=document.getElementById('btn-'+s);
+    if(btn){btn.style.background=s===id?'var(--primary)':'transparent';btn.style.color=s===id?'#fff':'var(--text-muted)';btn.className='btn btn-sm'+(s===id?'':' btn-ghost');}
+  });
+}
+</script>
+</body>
+</html>

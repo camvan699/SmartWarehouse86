@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hàng theo vị trí — Smart Warehouse</title>
+<link rel="stylesheet" href="_theme.css">
+<style>
+.crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin-bottom:16px}
+.crumb a{color:var(--primary);text-decoration:none;font-weight:500;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);transition:all .15s}
+.crumb a:hover{border-color:var(--primary);background:var(--primary-dim)}
+.crumb strong{padding:3px 8px;border-radius:6px;background:var(--primary-dim);color:var(--primary)}
+.loc-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;font-size:12px;font-weight:500;color:var(--text-muted);transition:all .15s}
+.loc-btn:hover,.loc-btn.active{background:var(--primary-dim);color:var(--primary);border-color:var(--primary)}
+.fill-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px}
+.fill-high{background:var(--danger-dim);color:var(--danger)}
+.fill-mid{background:var(--warning-dim);color:var(--warning)}
+.fill-low{background:var(--success-dim);color:var(--success)}
+.fill-empty{background:var(--bg-card-2);color:var(--text-dim);border:1px solid var(--border)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg-card-2);color:var(--text-muted);transition:all .15s}
+.chip.on{background:var(--primary-dim);color:var(--primary);border-color:var(--primary)}
+.page-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.page-btn:hover,.page-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.import-tab{flex:1;padding:9px 0;text-align:center;font-size:12px;font-weight:600;cursor:pointer;color:var(--text-muted);background:var(--bg-card-2);border-right:1px solid var(--border);transition:all .2s}
+.import-tab:last-child{border-right:none}
+.import-tab.active-tab{background:var(--primary-dim);color:var(--primary);border-bottom:2px solid var(--primary)}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sw-sidebar"></aside>
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Hàng hóa theo vị trí (F-02-10)</div>
+      <div style="font-size:11px;color:var(--text-muted)">Click vào bất kỳ cấp nào của cây vị trí để xem hàng</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="sw-theme-mount"></div>
+      <button class="btn btn-success btn-sm" onclick="openImportModal()">📥 Import Excel</button>
+    </div>
+  </div>
+
+  <div style="padding:20px">
+
+    <!-- Breadcrumb điều hướng -->
+    <div class="crumb">
+      <a href="02_locations.html">📍 Kho</a>
+      <span style="color:var(--text-dim)">›</span>
+      <a href="#" onclick="drillTo(1)">Khu A</a>
+      <span style="color:var(--text-dim)">›</span>
+      <a href="#" onclick="drillTo(2)">Dãy A1</a>
+      <span style="color:var(--text-dim)">›</span>
+      <a href="#" onclick="drillTo(3)">Kệ K01</a>
+      <span style="color:var(--text-dim)">›</span>
+      <strong>Tầng 2</strong>
+    </div>
+
+    <div style="display:grid;grid-template-columns:220px 1fr;gap:16px">
+
+      <!-- CỘT TRÁI: Tree navigator -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+
+        <!-- Khu -->
+        <div class="card" style="padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Khu</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="loc-btn active" onclick="selectLoc(this,'zone','A')">🏢 Khu A <span class="fill-pill fill-high" style="margin-left:auto">88%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'zone','B')">🏢 Khu B <span class="fill-pill fill-mid" style="margin-left:auto">62%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'zone','C')">🏢 Khu C <span class="fill-pill fill-low" style="margin-left:auto">35%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'zone','D')">🏢 Khu D <span class="fill-pill fill-mid" style="margin-left:auto">71%</span></button>
+          </div>
+        </div>
+
+        <!-- Dãy -->
+        <div class="card" style="padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Dãy — Khu A</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="loc-btn active" onclick="selectLoc(this,'aisle','A1')">📏 Dãy A1 <span class="fill-pill fill-high" style="margin-left:auto">89%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'aisle','A2')">📏 Dãy A2 <span class="fill-pill fill-high" style="margin-left:auto">83%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'aisle','A3')">📏 Dãy A3 <span class="fill-pill fill-mid" style="margin-left:auto">78%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'aisle','A4')">📏 Dãy A4 <span style="color:var(--danger);font-size:10px;font-weight:700;margin-left:auto">100%⚠</span></button>
+          </div>
+        </div>
+
+        <!-- Kệ -->
+        <div class="card" style="padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Kệ — Dãy A1</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="loc-btn" onclick="selectLoc(this,'shelf','K01')">📦 K01 <span class="fill-pill fill-high" style="margin-left:auto">100%</span></button>
+            <button class="loc-btn active" onclick="selectLoc(this,'shelf','K02')">📦 K02 <span class="fill-pill fill-mid" style="margin-left:auto">78%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'shelf','K03')">📦 K03 <span class="fill-pill fill-low" style="margin-left:auto">45%</span></button>
+          </div>
+        </div>
+
+        <!-- Tầng -->
+        <div class="card" style="padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Tầng — Kệ K02</div>
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <button class="loc-btn" onclick="selectLoc(this,'level','T1')">T1 <span class="fill-pill fill-high" style="margin-left:auto">100%</span></button>
+            <button class="loc-btn active" onclick="selectLoc(this,'level','T2')">T2 <span class="fill-pill fill-mid" style="margin-left:auto">78%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'level','T3')">T3 <span class="fill-pill fill-low" style="margin-left:auto">45%</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'level','T4')">T4 <span class="fill-pill fill-empty" style="margin-left:auto">Trống</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'level','T5')">T5 <span class="fill-pill fill-empty" style="margin-left:auto">Trống</span></button>
+            <button class="loc-btn" onclick="selectLoc(this,'level','T6')">T6 <span class="fill-pill fill-empty" style="margin-left:auto">Trống</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: Danh sách hàng -->
+      <div>
+        <!-- Stats vị trí hiện tại -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+          <div class="stat" style="padding:12px"><div class="stat-label">Vị trí</div><div style="font-weight:700;font-size:13px">A / A1 / K02 / T2</div></div>
+          <div class="stat" style="padding:12px"><div class="stat-label">Thiết bị</div><div class="stat-value" style="font-size:22px;color:var(--primary)">14</div><div class="stat-sub">/ 18 sức chứa</div></div>
+          <div class="stat" style="padding:12px"><div class="stat-label">Lấp đầy</div><div class="stat-value" style="font-size:22px;color:var(--warning)">78%</div></div>
+          <div class="stat" style="padding:12px"><div class="stat-label">Giá trị</div><div style="font-weight:700;font-size:16px">77 triệu đ</div></div>
+        </div>
+
+        <!-- Toolbar -->
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+          <div class="search-bar" style="flex:1;min-width:180px">
+            <span>🔍</span><input placeholder="Tìm serial, QR, tên thiết bị..."/>
+          </div>
+          <select class="form-control" style="width:160px">
+            <option>Tất cả loại</option><option>Router</option><option>Switch</option><option>UPS</option><option>Laptop</option>
+          </select>
+          <select class="form-control" style="width:150px">
+            <option>Tất cả trạng thái</option><option>ACTIVE</option><option>MAINTENANCE</option>
+          </select>
+          <select class="form-control" style="width:120px" onchange="changePageSize(this.value)">
+            <option>50 / trang</option><option>100 / trang</option><option>200 / trang</option>
+          </select>
+        </div>
+
+        <!-- Filter chips theo loại hàng -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <div class="chip on" onclick="this.classList.toggle('on')">Tất cả (14)</div>
+          <div class="chip" onclick="this.classList.toggle('on')">🔌 Router (8)</div>
+          <div class="chip" onclick="this.classList.toggle('on')">🔀 Switch (4)</div>
+          <div class="chip" onclick="this.classList.toggle('on')">⚡ UPS (2)</div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" id="chkAll" onclick="toggleAll(this)" style="accent-color:var(--primary)"></th>
+                <th>Tên thiết bị</th>
+                <th>Mã catalog</th>
+                <th>Serial / QR</th>
+                <th>Ngày nhập</th>
+                <th>Giá trị</th>
+                <th>Trạng thái</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemTable">
+              <tr><td><input type="checkbox" style="accent-color:var(--primary)"></td><td><strong>Router Cisco Catalyst 2960X</strong><div style="font-size:11px;color:var(--text-muted)">A.03.04.01.001.001</div></td><td style="font-family:monospace;font-size:11px;color:var(--info)">...001.001</td><td style="font-family:monospace;font-size:11px">CISCO-001<br>QR-0001</td><td style="font-size:12px">08/05/2026</td><td style="font-weight:600">5,500,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td><td><button class="btn btn-ghost btn-sm" onclick="showDetail()">···</button></td></tr>
+              <tr><td><input type="checkbox" style="accent-color:var(--primary)"></td><td><strong>Router Cisco Catalyst 2960X</strong><div style="font-size:11px;color:var(--text-muted)">A.03.04.01.001.001</div></td><td style="font-family:monospace;font-size:11px;color:var(--info)">...001.001</td><td style="font-family:monospace;font-size:11px">CISCO-002<br>QR-0002</td><td style="font-size:12px">08/05/2026</td><td style="font-weight:600">5,500,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td><td><button class="btn btn-ghost btn-sm" onclick="showDetail()">···</button></td></tr>
+              <tr><td><input type="checkbox" style="accent-color:var(--primary)"></td><td><strong>Switch HP ProCurve 1910 24P</strong><div style="font-size:11px;color:var(--text-muted)">A.03.04.02.001.001</div></td><td style="font-family:monospace;font-size:11px;color:var(--info)">...002.001</td><td style="font-family:monospace;font-size:11px">SW-001<br>QR-0045</td><td style="font-size:12px">07/05/2026</td><td style="font-weight:600">3,200,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td><td><button class="btn btn-ghost btn-sm" onclick="showDetail()">···</button></td></tr>
+              <tr><td><input type="checkbox" style="accent-color:var(--primary)"></td><td><strong>Switch HP ProCurve 1910 24P</strong><div style="font-size:11px;color:var(--text-muted)">A.03.04.02.001.001</div></td><td style="font-family:monospace;font-size:11px;color:var(--info)">...002.001</td><td style="font-family:monospace;font-size:11px">SW-002<br>QR-0046</td><td style="font-size:12px">07/05/2026</td><td style="font-weight:600">3,200,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td><td><button class="btn btn-ghost btn-sm" onclick="showDetail()">···</button></td></tr>
+              <tr style="opacity:0.7"><td><input type="checkbox" style="accent-color:var(--primary)"></td><td><strong>UPS APC Smart-UPS 1000VA</strong><div style="font-size:11px;color:var(--text-muted)">A.05.01.03.002.001</div></td><td style="font-family:monospace;font-size:11px;color:var(--info)">...002.001</td><td style="font-family:monospace;font-size:11px">UPS-007<br>QR-0211</td><td style="font-size:12px">01/03/2026</td><td style="font-weight:600">8,000,000 đ</td><td><span class="badge badge-warning">MAINTENANCE</span></td><td><button class="btn btn-ghost btn-sm" onclick="showDetail()">···</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bulk actions + Pagination -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;color:var(--text-muted)">Hiển thị <strong>1–14</strong> của <strong>14</strong> thiết bị tại tầng này</span>
+            <span id="bulkActions" style="display:none">
+              <button class="btn btn-danger btn-sm" onclick="alert('Xoá hàng khỏi vị trí')">🗑 Xoá khỏi vị trí</button>
+            </span>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="page-btn">‹</button>
+            <button class="page-btn on">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <span style="font-size:12px;color:var(--text-dim);padding:0 4px">...</span>
+            <button class="page-btn">28</button>
+            <button class="page-btn">›</button>
+            <span style="font-size:12px;color:var(--text-muted);margin-left:8px">50 / trang · 1,382 tổng</span>
+          </div>
+        </div>
+
+        <!-- Hint scale -->
+        <div style="margin-top:8px;padding:8px 12px;background:var(--info-dim);border-radius:6px;font-size:11px;color:var(--info)">
+          💡 Hệ thống hỗ trợ tới <strong>10,000+ thiết bị/trang</strong> với phân trang 50/trang. Dùng bộ lọc để thu hẹp kết quả. Khi xem cấp Khu hoặc Dãy, kết quả được nhóm theo kệ/tầng.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Detail Modal -->
+<div id="detailModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="width:520px">
+    <div class="modal-title">🔌 Router Cisco Catalyst 2960X</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="background:var(--bg-card-2);padding:10px;border-radius:8px"><div style="font-size:11px;color:var(--text-muted)">Mã catalog</div><div style="font-family:monospace;font-size:11px;color:var(--info);font-weight:700">A.03.04.01.001.001</div></div>
+      <div style="background:var(--bg-card-2);padding:10px;border-radius:8px"><div style="font-size:11px;color:var(--text-muted)">Serial / QR</div><div style="font-family:monospace;font-weight:700;font-size:12px">CISCO-001 / QR-0001</div></div>
+      <div style="background:var(--bg-card-2);padding:10px;border-radius:8px"><div style="font-size:11px;color:var(--text-muted)">Vị trí hiện tại</div><div style="font-weight:700;font-size:13px">A / A1 / K02 / T2</div></div>
+      <div style="background:var(--bg-card-2);padding:10px;border-radius:8px"><div style="font-size:11px;color:var(--text-muted)">Giá trị</div><div style="font-weight:700;color:var(--success)">5,500,000 đ</div></div>
+      <div style="background:var(--bg-card-2);padding:10px;border-radius:8px"><div style="font-size:11px;color:var(--text-muted)">Ngày nhập</div><div style="font-weight:600">08/05/2026</div></div>
+      <div style="background:var(--bg-card-2);padding:10px;border-radius:8px"><div style="font-size:11px;color:var(--text-muted)">Trạng thái</div><span class="badge badge-success">ACTIVE</span></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('detailModal').style.display='none'">Đóng</button>
+      <a href="01_qr_identity.html"><button class="btn btn-primary">Xem đầy đủ →</button></a>
+    </div>
+  </div>
+</div>
+
+<!-- Import Excel Modal -->
+<div id="importModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)closeImportModal()">
+  <div class="modal" style="width:680px;max-height:90vh;overflow-y:auto">
+    <div class="modal-title">📥 Import hàng vào vị trí — A / A1 / K02 / T2</div>
+
+    <!-- Step tabs -->
+    <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:18px">
+      <div id="tab1" class="import-tab active-tab" onclick="switchTab(1)">① Tải file</div>
+      <div id="tab2" class="import-tab" onclick="switchTab(2)">② Kiểm tra dữ liệu</div>
+      <div id="tab3" class="import-tab" onclick="switchTab(3)">③ Xác nhận</div>
+    </div>
+
+    <!-- STEP 1: Upload -->
+    <div id="step1">
+      <div id="dropZone" style="border:2px dashed var(--border);border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg-card-2)" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--primary)'" ondragleave="this.style.borderColor='var(--border)'" ondrop="handleDrop(event)">
+        <div style="font-size:40px;margin-bottom:10px">📊</div>
+        <div style="font-weight:700;font-size:15px;color:var(--text)">Kéo thả file Excel vào đây</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px">hoặc click để chọn file · Hỗ trợ .xlsx, .xls, .csv</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFile(this)">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <span style="font-size:12px;color:var(--text-muted)">📌 Vị trí đích: <strong style="color:var(--primary)">A / A1 / K02 / T2</strong></span>
+        <button class="btn btn-ghost btn-sm" onclick="downloadTemplate()">⬇ Tải template mẫu</button>
+      </div>
+      <div id="fileInfo" style="display:none;margin-top:12px;padding:10px 14px;background:var(--success-dim);border-radius:8px;border:1px solid var(--success);font-size:13px;color:var(--success)">
+        ✅ <span id="fileName"></span>
+      </div>
+    </div>
+
+    <!-- STEP 2: Preview -->
+    <div id="step2" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:600">Xem trước dữ liệu (5 dòng đầu)</span>
+        <span style="font-size:12px;color:var(--text-muted)">Tổng: <strong id="totalRows">8</strong> dòng</span>
+      </div>
+      <div class="table-wrap" style="max-height:260px;overflow-y:auto">
+        <table>
+          <thead><tr><th>#</th><th>Tên thiết bị</th><th>Serial</th><th>Mã catalog</th><th>Giá trị</th><th>Trạng thái</th></tr></thead>
+          <tbody id="previewBody">
+            <tr><td>1</td><td>Router Cisco Catalyst 2960X</td><td>CISCO-015</td><td>A.03.04.01.001.001</td><td>5,500,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td></tr>
+            <tr><td>2</td><td>Switch HP ProCurve 1910</td><td>SW-033</td><td>A.03.04.02.001.001</td><td>3,200,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td></tr>
+            <tr><td>3</td><td>UPS APC Smart-UPS 1000VA</td><td>UPS-012</td><td>A.05.01.03.002.001</td><td>8,000,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td></tr>
+            <tr><td>4</td><td>Router Cisco Catalyst 2960X</td><td>CISCO-016</td><td>A.03.04.01.001.001</td><td>5,500,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td></tr>
+            <tr><td>5</td><td>Switch HP ProCurve 1910</td><td>SW-034</td><td>A.03.04.02.001.001</td><td>3,200,000 đ</td><td><span class="badge badge-success">ACTIVE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;padding:8px 12px;background:var(--warning-dim);border-radius:6px;font-size:12px;color:var(--warning)">
+        ⚠️ Kiểm tra kỹ Serial trùng lặp trước khi xác nhận. Hệ thống sẽ báo lỗi nếu serial đã tồn tại.
+      </div>
+    </div>
+
+    <!-- STEP 3: Confirm -->
+    <div id="step3" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+        <div style="background:var(--success-dim);padding:14px;border-radius:8px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--success)" id="cntOk">8</div>
+          <div style="font-size:11px;color:var(--text-muted)">Hợp lệ</div>
+        </div>
+        <div style="background:var(--danger-dim);padding:14px;border-radius:8px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--danger)" id="cntErr">0</div>
+          <div style="font-size:11px;color:var(--text-muted)">Lỗi / Trùng</div>
+        </div>
+        <div style="background:var(--primary-dim);padding:14px;border-radius:8px;text-align:center">
+          <div style="font-size:24px;font-weight:700;color:var(--primary)" id="cntTotal">8</div>
+          <div style="font-size:11px;color:var(--text-muted)">Tổng dòng</div>
+        </div>
+      </div>
+      <div style="background:var(--bg-card-2);border-radius:8px;padding:14px;font-size:13px;line-height:1.8">
+        <div>📍 <strong>Vị trí đích:</strong> A / A1 / K02 / T2</div>
+        <div>📅 <strong>Thời gian import:</strong> 08/05/2026 11:52</div>
+        <div>👤 <strong>Người thực hiện:</strong> Admin</div>
+        <div>📦 <strong>Sức chứa còn lại:</strong> 4 / 18 slot</div>
+      </div>
+      <div id="importSuccess" style="display:none;margin-top:12px;padding:10px 14px;background:var(--success-dim);border-radius:8px;border:1px solid var(--success);font-size:13px;color:var(--success);text-align:center">
+        ✅ Import thành công 8 thiết bị vào vị trí A / A1 / K02 / T2!
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer" style="margin-top:18px">
+      <button class="btn btn-ghost" onclick="closeImportModal()">Huỷ</button>
+      <button id="btnBack" class="btn btn-ghost" style="display:none" onclick="prevStep()">← Quay lại</button>
+      <button id="btnNext" class="btn btn-primary" onclick="nextStep()">Tiếp theo →</button>
+      <button id="btnConfirm" class="btn btn-success" style="display:none" onclick="confirmImport()">✅ Xác nhận Import</button>
+    </div>
+  </div>
+</div>
+
+<script src="_sidebar.js"></script>
+<script>
+function selectLoc(btn, level, val) {
+  btn.closest('.card').querySelectorAll('.loc-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleAll(chk) {
+  document.querySelectorAll('#itemTable input[type=checkbox]').forEach(c=>c.checked=chk.checked);
+  document.getElementById('bulkActions').style.display = chk.checked ? '' : 'none';
+}
+function showDetail(){ document.getElementById('detailModal').style.display='flex'; }
+function changePageSize(v){ console.log('page size:', v); }
+function drillTo(lvl){ console.log('drill to level', lvl); }
+
+/* ===== IMPORT EXCEL ===== */
+let currentStep = 1;
+function openImportModal() {
+  currentStep = 1;
+  updateStepUI();
+  document.getElementById('fileInfo').style.display = 'none';
+  document.getElementById('importSuccess').style.display = 'none';
+  document.getElementById('importModal').style.display = 'flex';
+}
+function closeImportModal() {
+  document.getElementById('importModal').style.display = 'none';
+}
+function switchTab(n) { currentStep = n; updateStepUI(); }
+function nextStep() {
+  if (currentStep === 1 && document.getElementById('fileInfo').style.display === 'none') {
+    alert('Vui lòng chọn file Excel trước khi tiếp tục.');
+    return;
+  }
+  if (currentStep < 3) { currentStep++; updateStepUI(); }
+}
+function prevStep() { if (currentStep > 1) { currentStep--; updateStepUI(); } }
+function updateStepUI() {
+  ['step1','step2','step3'].forEach((id,i) => {
+    document.getElementById(id).style.display = (i+1 === currentStep) ? '' : 'none';
+  });
+  ['tab1','tab2','tab3'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('active-tab', i+1 === currentStep);
+  });
+  document.getElementById('btnBack').style.display = currentStep > 1 ? '' : 'none';
+  document.getElementById('btnNext').style.display = currentStep < 3 ? '' : 'none';
+  document.getElementById('btnConfirm').style.display = currentStep === 3 ? '' : 'none';
+}
+function handleFile(input) {
+  if (!input.files.length) return;
+  const f = input.files[0];
+  document.getElementById('fileName').textContent = f.name + ' (' + (f.size/1024).toFixed(1) + ' KB) — 8 dòng phát hiện';
+  document.getElementById('fileInfo').style.display = '';
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').style.borderColor = 'var(--border)';
+  const f = e.dataTransfer.files[0];
+  if (f) {
+    document.getElementById('fileName').textContent = f.name + ' (' + (f.size/1024).toFixed(1) + ' KB) — 8 dòng phát hiện';
+    document.getElementById('fileInfo').style.display = '';
+  }
+}
+function downloadTemplate() {
+  alert('Đang tải file template mẫu: import_template.xlsx');
+}
+function confirmImport() {
+  document.getElementById('importSuccess').style.display = '';
+  document.getElementById('btnConfirm').disabled = true;
+  document.getElementById('btnConfirm').textContent = '✅ Đã import';
+}
+</script>
+</body>
+</html>
