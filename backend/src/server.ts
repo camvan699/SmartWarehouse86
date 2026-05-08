@@ -1,53 +1,31 @@
-import express from 'express';
-import cors from 'cors';
-import * as dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+declare const require: {
+  (id: "dotenv"): typeof import("dotenv");
+  (id: "./app"): {
+    app: {
+      listen: (
+        port: number,
+        callback: () => void,
+      ) => {
+        close: () => void;
+      };
+    };
+  };
+};
+declare const process: {
+  env: {
+    PORT?: string;
+  };
+};
 
-// Nạp biến môi trường từ file .env
-dotenv.config();
+const dotenv = require("dotenv");
+const { app } = require("./app");
 
-const app = express();
-const prisma = new PrismaClient();
-const PORT = process.env.PORT || 3000;
-
-// Middleware
-app.use(cors());
-app.use(express.json());
-
-// 1. Kiểm tra trạng thái server
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Smart Warehouse API is running' });
+dotenv.config({
+  path: "./backend/.env",
 });
 
-// 2. API lấy danh sách sản phẩm (từ bảng items bạn đã seed)
-app.get('/api/items', async (req, res) => {
-  try {
-    const items = await prisma.item.findMany();
-    res.json(items);
-  } catch (error) {
-    res.status(500).json({ error: 'Lỗi khi lấy dữ liệu từ SQL Server' });
-  }
-});
+const PORT = Number(process.env.PORT ?? "3000");
 
-// 3. API lấy tồn kho (Inventory)
-app.get('/api/inventory', async (req, res) => {
-    try {
-      const inventory = await prisma.inventory.findMany({
-        include: {
-          item: true, // Lấy kèm thông tin chi tiết của item
-        }
-      });
-      res.json(inventory);
-    } catch (error) {
-      res.status(500).json({ error: 'Không thể truy xuất kho' });
-    }
-  });
-
-// Khởi động server
 app.listen(PORT, () => {
-  console.log(`
-  🚀 Server đang chạy tại: http://localhost:${PORT}
-  🛠️ Test API Health: http://localhost:${PORT}/health
-  📦 Test lấy Items: http://localhost:${PORT}/api/items
-  `);
+  console.log(`Server dang chay tai http://localhost:${PORT}`);
 });
